@@ -370,6 +370,40 @@
     measure();
   }
 
+  /* ---------------------------------------------------- videók (#toltes)
+     <video data-lazy> + <source data-src>: a forrás csak akkor töltődik, ha a jelenet a nézet közelébe ér,
+     és csak látható jelenetben, látható lapon fut. Csökkentett mozgásnál nincs forrás: a poszter áll. */
+  function initVideos() {
+    var vids = Array.prototype.slice.call(document.querySelectorAll('video[data-lazy]'));
+    if (!vids.length) return;
+    function load(v) {
+      if (v.dataset.loaded) return;
+      v.dataset.loaded = '1';
+      if (!v._in) v.autoplay = false;    // előtöltés a nézeten kívül: még ne induljon el (látható állapotban a play() indítja)
+      v.querySelectorAll('source[data-src]').forEach(function (s) { s.src = s.dataset.src; });
+      v.load();
+    }
+    function play(v) { try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
+    if (RM) { vids.forEach(function (v) { v.removeAttribute('autoplay'); v.removeAttribute('loop'); }); return; }
+    if (!('IntersectionObserver' in window)) { vids.forEach(load); return; }
+    var near = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { load(e.target._v); near.unobserve(e.target); } });
+    }, { rootMargin: '120% 0px 120% 0px' });
+    var seen = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target._v; v._in = e.isIntersecting;
+        if (v._in && !document.hidden) { load(v); play(v); } else v.pause();
+      });
+    });
+    vids.forEach(function (v) {
+      var box = v.closest('.scene') || v;   // a sticky szakasz (a .stage content-visibility miatt nem a videót figyeljük)
+      box._v = v; near.observe(box); seen.observe(box);
+    });
+    document.addEventListener('visibilitychange', function () {
+      vids.forEach(function (v) { if (document.hidden) v.pause(); else if (v._in) play(v); });
+    });
+  }
+
   /* ------------------------------------------------------- belépési pont */
   function init(manifest) {
     document.querySelectorAll('[data-scene]').forEach(function (el) {
@@ -422,6 +456,8 @@
       b.addEventListener('click', function () { setLang(b.dataset.setLang, true); });
     });
     setLang(lang);
+
+    try { initVideos(); } catch (e) {}
 
     // megjelenés a nem-sticky blokkokban
     var rev = document.querySelectorAll('.reveal');

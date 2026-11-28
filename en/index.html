@@ -70,7 +70,7 @@
 </script>
 <link rel="preload" href="/fonts/InstrumentSans-VF.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/Newsreader-Italic-VF.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/style.css?v=20261110a">
+<link rel="stylesheet" href="/css/style.css?v=20261128a">
 <script>
   // korai beállítás: JS van, csökkentett mozgás, nyelv (villanás nélkül).
   // Az /en/ URL mindig angol (a keresők ezt indexelik); a gyökérben a mentett nyelvválasztás érvényes.
@@ -409,6 +409,26 @@
   </div>
 </section>
 
+<!-- 13b · TÖLTÉS (videó, röntgennézet) – a forrás csak a nézet közelében töltődik (page.js: initVideos) -->
+<section class="scene scene--charge t-black" id="toltes" style="--len:220" data-scene="charge" data-nav="dark">
+  <div class="stage">
+    <figure class="charge__media">
+      <video class="charge__video" autoplay muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback
+        poster="/img/toltes_poster.webp" width="1080" height="1620" aria-hidden="true" data-lazy>
+        <source data-src="/video/toltes_hevc.mp4" type='video/mp4; codecs="hvc1"'>
+        <source data-src="/video/toltes.webm" type='video/webm; codecs="vp9"'>
+        <source data-src="/video/toltes.mp4" type="video/mp4">
+      </video>
+    </figure>
+    <div class="copy copy--charge scrim-top">
+      <p class="label" data-a=".02 .12"><span data-l="hu" lang="hu">Töltés</span><span data-l="en" lang="en">Charging</span></p>
+      <h2 class="headline" data-rise=".04 .16"><span data-l="hu" lang="hu">Vezeték nélküli töltés.</span><span data-l="en" lang="en">Wireless charging.</span></h2>
+      <p class="body" data-a=".12 .24"><span data-l="hu" lang="hu">A&nbsp;töltés a&nbsp;végsapkán át érkezik. A&nbsp;Dock mágnessel tartja, kábel nem kell. Útközben a&nbsp;Case tölti.</span><span data-l="en" lang="en">Charge comes in through the end cap. The Dock holds it with magnets; no cable needed. On the road, the Case charges it.</span></p>
+      <p class="caption" data-a=".2 .32"><span data-l="hu" lang="hu">Röntgennézet: a&nbsp;tekercstől az akkuig.</span><span data-l="en" lang="en">X-ray view: from the coil to the battery.</span></p>
+    </div>
+  </div>
+</section>
+
 <!-- 14 · CSALÁD ---------------------------------------------------------- -->
 <section class="scene scene--family t-light" id="csalad" style="--len:420"
   data-scene="family" data-seq="family" data-nav="light"
@@ -582,7 +602,7 @@
 
 <script src="/js/placeholder.js?v=20261103b" defer></script>
 <script src="/js/seq-engine.js?v=202611061939" defer></script>
-<script src="/js/page.js?v=20261110a" defer></script>
+<script src="/js/page.js?v=20261128a" defer></script>
 <script src="/js/newsletter.js?v=20261103nl" defer></script>
 </body>
 </html>
