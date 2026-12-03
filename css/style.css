@@ -621,6 +621,12 @@ html.rm .copy--places, html.nojs .copy--places { max-width: 1180px; }
   .nav { transition: none; }
 }
 
+/* v7 – időzített nyitány: amíg a hero első kockái magától lejátszódnak, a cím vár (a felemelkedés, az előhívás és a
+   sodródás is szünetel); a page.js a fellobbanásnál teszi ki a html.hero-go osztályt (nyitány nélkül azonnal).
+   Erősebb, mint a v6 .is-off szabálya, de ugyanazt teszi: csak megállít, semmit nem indít. */
+html.hero-intro:not(.hero-go) .scene--hero .intro-fade,
+html.hero-intro:not(.hero-go) .scene--hero .intro-rise .w { animation-play-state: paused; }
+
 /* v3b – sötét nyitány: a hero mindig grafit. Ha a hero-render még világos (fehér high-key kockák),
    a vászon rejtve marad (page.js: data-require-tone), és a cím a képernyő közepén áll. */
 .seq-canvas { transition: opacity .6s var(--ease); }
@@ -736,12 +742,12 @@ html.nojs .signup__form { display: none; }
 /* ================================================================
    GÖRDÜLÉKENYSÉG (2026-11-06)
    ================================================================ */
-/* a nézettől távoli jelenetek tartalmát a böngésző nem rendereli (a keresés és a felolvasó így is eléri) */
-html.ready:not(.rm) .stage { content-visibility: auto; }
 /* a hero „színesben” szavának végtelen sodródása csak akkor fut, ha a jelenet a nézet közelében van */
 html.ready .scene:not(.is-live) .display--hero em .w { animation-play-state: paused; }
+/* v6: amíg a cím rejtve van (kiúszott, opacity 0), a sodródás áll – látszani nem látszik, de WebKitben képkockánként újrafestene */
+html.ready .display--hero.is-off em .w { animation-play-state: running, running, paused; }
 
-/* lite mód: iOS, telefon, gyenge eszköz, vagy ha az önmérés akadást lát (a fejléc és a page.js állítja be).
+/* lite mód: csak adatkímélés / nagyon kevés memória (deviceMemory ≤ 2) esetén, a fejléc állítja be; futás közben nem kapcsol be (v6).
    A szándék ugyanaz, a drága effektek helyett olcsók: szöveg-blur és üveg-nav nélkül, nyugodtan. */
 html.lite body { text-rendering: auto; }
 html.lite .nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(0, 0, 0, .78); }
@@ -782,3 +788,179 @@ html.rm .copy--charge, html.nojs .copy--charge { transform: none; width: auto; }
 /* ======================================================= /TÖLTÉS */
 /* a videó felső széle lágyan a feketébe fut (mobilon a szöveg alatt kezdődik) */
 .charge__media::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 14%; background: linear-gradient(#000, rgba(0, 0, 0, 0)); pointer-events: none; }
+
+/* WHY:BEGIN ===========================================================
+   MIÉRT (#miert, #rejtett, #labor) – 2026-12-03. Animáció: js/why.js; a szöveg ki-be úsztatása a page.js-é.
+   Egyetlen motívum, a meglévőből: „előhívás”. A számok halvány, szinte láthatatlan számjegyekként állnak, és egy egyszínű,
+   2 px-es ibolya vonal tintává hívja elő őket (mint a név-jelenetben, itt adatra). Az egységmezők (1 pont = 10 000 ember /
+   1 ember / 1 amputáció) és a 350 seb pontjai ugyanígy hívódnak elő; a fluoreszcens kép által talált sebek vörösek.
+   Porfirin-vörös csak adatjel (a 131 pont és a jelmagyarázata). Csak transform és opacity animál; a kivágás is transform
+   (külső elem balra, belső .why-wipe-in jobbra, overflow: hidden), így görgetés közben nincs újrafestés.
+   ===================================================================== */
+.scene--why .stage { --why-ghost: var(--ph-mist); --why-accent: var(--violet); }
+.scene--unseen .stage, .scene--lab .stage { --why-ghost: var(--ph-graphite-700); --why-accent: var(--uv); }
+.scene--unseen .stage { --why-d: min(calc(100svh - var(--nav-h) - 18vh), 46vw); }
+.scene--lab .stage { --why-d: min(calc(100svh - var(--nav-h) - 30vh), 40vw); }
+
+/* szöveghasáb: ugyanott kezdődik, mint a .copy--top jelenetekben (nav + 11vh); a címke alatt az ütemek egymás helyén */
+.why-head { top: calc(var(--nav-h) + 11vh); }
+.why-beat { top: calc(var(--nav-h) + 11vh + 30px); right: auto; width: min(560px, 40vw); }
+.why-beat__in { display: grid; gap: 18px; justify-items: start; }
+
+/* előhívott szám: halvány „latens” réteg, fölötte a tinta, a széle az ibolya vonal */
+.why-figure { gap: 0; }
+.why-dev { position: relative; display: inline-grid; }
+.why-dev > .figure__n { grid-area: 1 / 1; }
+.why-dev__ghost { color: var(--why-ghost); }
+.why-dev__ink { color: var(--fg); overflow: hidden; padding: .12em .1em .18em 0; margin: -.12em -.1em -.18em 0; }
+.why-wipe-in { display: block; }
+.why-dev__line {
+  position: absolute; top: 4%; bottom: 0; left: 0; width: 100%;
+  border-left: 2px solid var(--why-accent); opacity: 0; pointer-events: none;
+}
+.why-x { font-size: .5em; margin-left: .06em; vertical-align: .55em; }
+.why-text { max-width: 24em; color: var(--fg); }
+.why-note { max-width: 30em; margin-top: 4px; }
+
+/* egységmezők (#miert): CSS-mintából, mezőnként 2–4 elem (nincs 1000+ DOM-elem).
+   18,6 millió = 60 × 31 pont × 10 000 ember (telefonon 31 × 60); 305 / 310 ezrelék = 7 sor × 40 + 25 / 30;
+   11 649 = 116 × 100 + 49 pont × 1 amputáció. */
+.why-units {
+  position: absolute; z-index: 1; margin: 0; right: var(--gutter); top: calc(50% + var(--nav-h) / 2);
+  transform: translateY(-50%); display: grid; gap: 14px; justify-items: start;
+}
+.why-units--people { --u: 8px; --r: 1.6px; }
+.why-units--people .why-units__f { --cols: 60; --rows: 31; }
+.why-units--people .why-units__g, .why-units--people .why-units__d { --w: 60; --h: 31; }
+.why-units--mort { --u: 8px; --r: 1.6px; gap: 22px; }
+.why-units--amp { --u: 4px; --r: .9px; }
+@media (min-width: 1200px) and (min-height: 760px) {
+  .why-units--people, .why-units--mort { --u: 10px; --r: 2px; }
+  .why-units--amp { --u: 5px; --r: 1.1px; }
+}
+.why-units__f { position: relative; width: calc(var(--cols) * var(--u)); height: calc(var(--rows) * var(--u)); }
+.why-units__ink { position: absolute; inset: 0; overflow: hidden; }
+.why-units__ink > .why-wipe-in { position: absolute; inset: 0; }
+.why-units__g, .why-units__d {
+  position: absolute; left: 0; top: calc(var(--y, 0) * var(--u));
+  width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
+  background-image: radial-gradient(circle at center, var(--c) 0 var(--r), transparent calc(var(--r) + .6px));
+  background-size: var(--u) var(--u);
+}
+.why-units__g { --c: var(--ph-alu-200); opacity: .55; }
+.why-units__d { --c: var(--ink); }
+.why-units .why-dev__line { top: -4%; bottom: -4%; }
+.why-mort { display: grid; gap: 10px; }
+.why-mort__l { display: flex; justify-content: space-between; gap: 16px; font-size: var(--fs-caption); line-height: 1.3; color: var(--fg); }
+.why-mort__l b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.why-mort--muted .why-mort__l { color: var(--muted); }
+.why-mort--muted .why-units__d { --c: var(--ph-steel); }
+
+/* pontkorong: 350 seb (#rejtett) / sematikus agarlemez (#labor) */
+.why-disc {
+  position: absolute; z-index: 1; margin: 0;
+  right: var(--gutter); top: calc(50% + var(--nav-h) / 2);
+  width: var(--why-d); height: var(--why-d); transform: translateY(-50%);
+}
+.scene--lab .why-disc { top: calc(50% + var(--nav-h) / 2 - 22px); }
+.why-dots { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.why-dots path { fill: none; stroke-linecap: round; }
+.why-dots--base path { stroke: var(--ph-graphite-700); }
+.why-dots--load path { stroke: var(--ph-steel); }
+.why-dots--css path { stroke: var(--snow); }
+.why-dots--fl path { stroke: var(--porphyrin); }
+.why-dots--g1 path, .why-dots--g2 path, .why-dots--g3 path, .why-dots--g4 path { stroke: var(--ash); }
+.why-plate__rim circle { fill: none; stroke: var(--ph-graphite-700); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.why-wipe { position: absolute; inset: 0; overflow: hidden; }
+.why-wipe > .why-wipe-in { position: absolute; inset: 0; }
+.why-sweep {
+  position: absolute; top: -3%; bottom: -3%; left: 0; width: 100%;
+  border-left: 2px solid var(--uv); opacity: 0; pointer-events: none;
+}
+.is-live [data-why-o], .is-live [data-why-wipe], .is-live .why-wipe-in, .is-live [data-why-line] { will-change: opacity, transform; }
+
+/* jelmagyarázat (#rejtett): az utolsó sora a korong aljával egy vonalban; minden sor a saját ütemével jön */
+.why-legend { top: auto; bottom: calc((100% - var(--nav-h) - var(--why-d)) / 2); right: auto; width: min(560px, 40vw); display: grid; gap: 14px; }
+.why-keys { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: var(--fs-caption); line-height: 1.3; }
+.why-keys li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 12px; align-items: center; max-width: 330px; color: var(--muted); }
+.why-keys b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.why-key { width: 10px; height: 10px; border-radius: 50%; }
+.why-key--base { background: var(--ph-graphite-700); }
+.why-key--load { background: var(--ph-steel); }
+.why-key--css { background: var(--snow); }
+.why-key--fl { background: var(--porphyrin); }
+.why-legend .why-src { max-width: 34em; }
+
+/* 30 s-os idővonal a lemez alatt */
+.why-timer {
+  position: absolute; left: 12%; right: 12%; top: calc(100% + 22px);
+  display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "a t b"; gap: 12px; align-items: center;
+  font-size: var(--fs-caption); color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.why-timer__t { grid-area: t; position: relative; height: 2px; border-radius: 1px; background: var(--hair); overflow: hidden; }
+.why-timer__t i { position: absolute; inset: 0; background: var(--fg); transform-origin: left center; }
+.why-timer__a { grid-area: a; } .why-timer__b { grid-area: b; }
+.why-plate-cap { position: absolute; left: 0; right: 0; top: calc(100% + 52px); text-align: center; }
+
+/* JS-sel (nem csökkentett mozgásnál) a kezdőállapot rejtett; JS nélkül és rm-ben a kész állapot látszik */
+html.why-js [data-why-o] { opacity: 0; }
+html.why-js [data-why-wipe] { transform: translate3d(-100%, 0, 0); }
+html.why-js [data-why-wipe] > .why-wipe-in { transform: translate3d(100%, 0, 0); }
+
+/* álló tablet (iPad álló): szöveg fent, ábra alul középen – mint telefonon, asztali méretekkel */
+@media (min-width: 821px) and (max-aspect-ratio: 4 / 5) {
+  .scene--unseen .stage { --why-d: min(calc(100vw - 2 * var(--gutter)), 36svh); }
+  .scene--lab .stage { --why-d: min(calc(100vw - 2 * var(--gutter)), 36svh); }
+  .why-beat, .why-legend { width: min(640px, calc(100vw - 2 * var(--gutter))); }
+  .why-units, .why-disc { right: auto; left: 50%; top: auto; bottom: 7svh; transform: translateX(-50%); justify-items: center; }
+  .scene--lab .why-disc { top: auto; bottom: calc(7svh + 80px); }
+  .why-legend { bottom: calc(7svh + var(--why-d) + 3svh); }
+  .why-units--people .why-units__f { --cols: 31; --rows: 60; }
+  .why-units--people .why-units__g, .why-units--people .why-units__d { --w: 31; --h: 60; }
+}
+
+@media (max-width: 820px) {
+  .scene--unseen .stage { --why-d: min(calc(100vw - 2 * var(--gutter)), 38svh); }
+  .scene--lab .stage { --why-d: min(calc(100vw - 2 * var(--gutter) - 40px), 34svh); }
+  .why-head { top: calc(var(--nav-h) + 5vh); }
+  .why-beat { top: calc(var(--nav-h) + 5vh + 26px); right: var(--gutter); width: auto; }
+  .why-beat__in { gap: 10px; }
+  .why-note { margin-top: 0; }
+  .why-units, .why-disc { right: auto; left: 50%; top: auto; bottom: 5svh; transform: translateX(-50%); justify-items: center; }
+  .scene--lab .why-disc { top: auto; bottom: calc(5svh + 74px); }
+  .why-units figcaption { white-space: nowrap; justify-self: center; }
+  .why-units--people { --u: 7px; --r: 1.4px; }
+  .why-units--people .why-units__f { --cols: 31; --rows: 60; }
+  .why-units--people .why-units__g, .why-units--people .why-units__d { --w: 31; --h: 60; }
+  .why-units--mort { --u: 7px; --r: 1.4px; gap: 14px; }
+  .why-units--amp { --u: 3px; --r: .75px; }
+  .why-legend { bottom: calc(5svh + var(--why-d) + 2svh); width: auto; right: var(--gutter); gap: 8px; }
+  .why-keys { gap: 5px; }
+  .why-keys li { gap: 10px; max-width: none; }
+  .why-timer { top: calc(100% + 16px); left: 6%; right: 6%; }
+  .why-plate-cap { top: calc(100% + 42px); }
+}
+/* alacsony telefon (pl. 375 × 667): kisebb ábrák, hogy a szöveg alá férjenek */
+@media (max-width: 820px) and (max-height: 720px) {
+  .scene--unseen .stage { --why-d: min(calc(100vw - 2 * var(--gutter)), 31svh); }
+  .scene--lab .stage { --why-d: min(calc(100vw - 2 * var(--gutter) - 40px), 30svh); }
+  .why-units--people { --u: 5px; --r: 1.1px; }
+  .why-units--mort { --u: 5px; --r: 1px; gap: 10px; }
+  .why-units--amp { --u: 2px; --r: .6px; }
+  .why-legend .why-src { display: none; }
+}
+
+/* csökkentett mozgás / JS nélkül: minden egymás alatt, kész állapotban */
+html.rm [data-why] .copy, html.nojs [data-why] .copy { width: min(900px, 100%); }
+html.rm .why-disc, html.nojs .why-disc {
+  position: relative; inset: auto; transform: none; order: 2;
+  width: min(560px, calc(100vw - 2 * var(--gutter))); height: auto; aspect-ratio: 1 / 1; margin: 2vh auto 6vh;
+}
+html.rm .why-disc--lab, html.nojs .why-disc--lab { margin-bottom: 110px; }
+html.rm .why-dev__line, html.nojs .why-dev__line, html.rm .why-sweep, html.nojs .why-sweep { display: none; }
+html.rm .why-legend, html.nojs .why-legend { order: 1; }
+html.rm .why-units, html.nojs .why-units { position: relative; inset: auto; transform: none; margin: 0 auto 6vh; justify-self: center; }
+/* statikus nézetben a lemez a 30 s utáni állapotot mutatja: az elvett tizedek halványan, egy pont marad */
+html.rm .why-dots--g1, html.rm .why-dots--g2, html.rm .why-dots--g3,
+html.nojs .why-dots--g1, html.nojs .why-dots--g2, html.nojs .why-dots--g3 { opacity: .14; }
+/* WHY:END */

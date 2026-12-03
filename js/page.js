@@ -19,7 +19,9 @@
   var doc = document.documentElement;
   var RM = doc.classList.contains('rm');
   var LITE = doc.classList.contains('lite');   // iOS / mobil / gyenge eszköz: nincs görgetés közbeni blur (a fejléc állítja be)
-  var TAU = 0.11;                         // simítás időállandója (s)
+  // érintésnél a kép az ujjat követi: a hosszú simítás ott késésnek látszik
+  var COARSE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  var TAU = COARSE ? 0.035 : 0.11;        // simítás időállandója (s)
   var NAV_H = 52;
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -58,7 +60,7 @@
   function Scene(el) {
     this.el = el;
     this.name = el.dataset.scene;
-    this.stage = el.querySelector('.stage');
+    this.stage = el.querySelector('.stage') || el;   // később hozzáadott jelenet .stage nélkül sem állítja meg az oldalt
     this.top = 0; this.len = 1; this.height = 0;
     this.target = 0; this.cur = 0; this.lastP = -1;
     this.hold = parseFloat(el.dataset.hold || '0');
@@ -171,7 +173,10 @@
     r.el.style.opacity = dn.toFixed(3);
     if (!LITE) r.el.style.filter = dn >= .999 || dn <= .001 ? 'none' : 'blur(' + ((1 - dn) * 6).toFixed(2) + 'px)';
     r.el.style.transform = dn >= .999 ? 'none' : 'translate3d(0,' + (-(1 - dn) * 18).toFixed(2) + 'px,0)';
-    r.el.style.visibility = dn <= .001 || p < r.a ? 'hidden' : '';
+    var off = dn <= .001 || p < r.a;
+    r.el.style.visibility = off ? 'hidden' : '';
+    // v6: rejtett címen a végtelen CSS-animáció (a hero „színesben” sodródása) megáll – nem látszik, de minden képkockán festene
+    if (off !== r.off) { r.off = off; r.el.classList.toggle('is-off', off); }
   }
 
   /* az aktuális nyelv szavai – kockánként nem szűrünk újra (kevesebb szemét, kevesebb GC-akadás iOS-en) */
@@ -250,7 +255,6 @@
 
   function loop(t) {
     var dt = lastT ? Math.min(.1, (t - lastT) / 1000) : 1 / 60;
-    if (lastT) govern(t - lastT);
     lastT = t;
     var y = window.scrollY;
     var k = 1 - Math.exp(-dt / TAU);
@@ -276,6 +280,7 @@
       try {
         if (s.player && (visible || !s.player.parked)) {   // parkolt (hideg) vásznat nem ébresztünk fel feleslegesen
           var fp = RM ? s.staticP : (s.hold > 0 ? clamp(s.cur / (1 - s.hold), 0, 1) : s.cur);
+          if (s.intro && !RM) { fp = s.intro.map(fp, t); if (s.intro.state !== 'off') moving = true; }
           s.player.render(fp);
           if (s.player.dirty) moving = true;
         }
@@ -303,31 +308,6 @@
     if (moving || force) settle = 0; else settle++;
     if (settle > 20) { running = false; return; }
     requestAnimationFrame(loop);
-  }
-
-  /* önmérés görgetés közben: ha sok a hosszú képkocka, lépcsőnként lejjebb adunk a látványból (nem csak iOS-en: gyenge laptopon is).
-     1. szint: lite mód (blur, nav-üveg, hero-dereng ki; kisebb vászon) · 2. szint: minden 2. kocka.
-     A szint a munkamenetre megmarad, hogy újratöltés után ne kelljen újra akadnia. */
-  var GOV_KEY = 'phanera-perf', govLevel = 0, govN = 0, govSlow = 0, govGrace = 0;
-  function govern(ms) {
-    if (RM || !lastPrioMoved || ms > 400) return;   // csak görgetés közben; a háttérből visszatérő hosszú szünet nem számít
-    if (govGrace > 0) { govGrace--; return; }
-    govN++; if (ms > 30) govSlow++;
-    if (govN < 90) return;
-    if (govSlow / govN > .3 && govLevel < 2) setPerfLevel(govLevel + 1, true);
-    govN = govSlow = 0;
-  }
-  function setPerfLevel(l, save) {
-    govLevel = l; govGrace = 60;
-    if (l >= 1 && !LITE) {
-      LITE = true; doc.classList.add('lite');
-      if (SEQ) SEQ.setLite();
-      // a korábban beírt blur-ök eltávolítása, a vászon újramérése
-      document.querySelectorAll('[data-a], [data-rise], .w').forEach(function (e) { e.style.filter = ''; });
-      scenes.forEach(function (s) { if (s.player) s.player.measure(); });
-    }
-    if (l >= 2 && SEQ) SEQ.degrade();
-    if (save) { try { sessionStorage.setItem(GOV_KEY, String(l)); } catch (e) {} }
   }
 
   var lastPrioY = -1, scrollDir = 1, lastPrioMoved = false;
@@ -404,6 +384,73 @@
     });
   }
 
+  /* ------------------------------------------ időzített nyitány (hero, data-intro="60 2.5")
+     A képsor első N kockája betöltéskor magától lejátszódik (mint egy reklámfilm nyitánya), utána a görgetés
+     az N-edik kockától folytatja. Csak a lap tetején, mozgással: csökkentett mozgásnál, horgonynál, ?at=-nél, ha a lap
+     már görgetve töltődik be, vagy ha a motor csak egy kockát tölt (still), nincs nyitány (a görgetés az N. kockától indul).
+     - Előbb megvárja az első ~1,25 s kockáit (a motor ezeket tölti elsőként); 1,4 s után a meglévőkkel indul.
+     - Lejátszás közben csak kész kockára lép (szigorú rajzolás: soha nem mutat „legközelebbi” helyettest); ha egy kocka
+       késik, az óra megáll (nincs ugrás), 1,6 s elakadás után a nyitány véget ér.
+     - Ha közben görgetni kezd, a maradék ~0,35 s alatt lefut, és pontosan a görgetési leképezésbe torkollik.
+     - A cím a fellobbanásnál indul (html.hero-go); a CSS addig szünetelteti az animációit. */
+  function Intro(s, spec) {
+    var v = nums(spec);
+    this.s = s; this.n = Math.max(2, v[0] || 60); this.dur = (v[1] || 2.5) * 1000;
+    this.go = v.length > 2 ? v[2] : .78;           // a cím indulása a nyitány hányadánál (≈ a 47. kocka)
+    this.k = 0; this.acc = 0; this.last = 0; this.tInit = 0; this.stall = 0;
+    this.state = doc.classList.contains('hero-intro') && !RM ? 'wait' : 'off';
+  }
+  Intro.prototype.seq = function () { return this.s.player ? this.s.player.seq : null; };
+  Intro.prototype.end = function () {
+    this.state = 'off';
+    doc.classList.add('hero-go');
+    var q = this.seq();
+    if (q) { q.introOn = false; if (SEQ) SEQ.Loader.pump(); }   // a nyitány kockái felszabadulnak
+    if (this.s.player) { this.s.player.strict = false; this.s.player.dirty = true; }
+  };
+  Intro.prototype.frac = function () {               // a nyitány vége a képsor 0..1 skáláján
+    var q = this.seq(), c = q ? q.count : 150;
+    return Math.min(1, (this.n - 1) / Math.max(1, c - 1));
+  };
+  Intro.prototype.ok = function (i) {                // kész-e a nyitány i. kockája (ritkított készletnél a kanonikus)
+    var q = this.seq();
+    return !q || q.procedural || q.state[q.canon(i)] === 2;
+  };
+  Intro.prototype.map = function (fp, now) {         // görgetési 0..1 -> képsor 0..1
+    var fi = this.frac(), q = this.seq();
+    if (this.state === 'off') return fi + fp * (1 - fi);
+    if (!this.tInit) {
+      this.tInit = now;
+      if (window.scrollY > 4 || !q || q.procedural || q.still || !q.introN) { this.end(); return fi + fp * (1 - fi); }
+      this.s.player.strict = true;
+    }
+    if (this.state === 'wait') {
+      var need = Math.min(this.n, 30), ready = true;
+      for (var i = 0; i < need && ready; i++) ready = this.ok(i);
+      if (ready || (now - this.tInit > 1400 && this.ok(0))) { this.state = 'run'; this.last = now; }
+      else if (now - this.tInit > 3500) { this.end(); return fi + fp * (1 - fi); }
+      else return 0;
+    }
+    var fd = this.dur / (this.n - 1);                // egy kocka ideje
+    if (this.s.target > .002 && !this.hurry) {       // görgetni kezdett: a maradék gyorsan lefut
+      this.hurry = true; this.fdH = Math.max(4, 350 / Math.max(1, this.n - 1 - this.k));
+      this.acc = this.k * this.fdH + (this.acc - this.k * fd) * this.fdH / fd;   // az óra az új tempóra vált, nem ugrik
+    }
+    if (this.hurry) fd = this.fdH;
+    this.acc += Math.min(100, now - this.last); this.last = now;
+    var want = Math.min(this.n - 1, Math.floor(this.acc / fd));
+    while (this.k < want && this.ok(this.k + 1)) this.k++;
+    if (this.k < want) {                             // a következő kocka még nincs kész: az óra áll, nincs ugrás
+      this.acc = this.k * fd + fd * .99;
+      if (!this.stall) this.stall = now; else if (now - this.stall > 1600) { this.end(); return fi + fp * (1 - fi); }
+    } else this.stall = 0;
+    if (q) q.introPos = this.k;
+    var p = this.k / (this.n - 1);
+    if (p >= this.go) doc.classList.add('hero-go');
+    if (this.k >= this.n - 1) { this.end(); return fi + fp * (1 - fi); }
+    return p * fi + p * fp * (1 - fi);               // p = 1-nél pontosan a görgetési leképezés
+  };
+
   /* ------------------------------------------------------- belépési pont */
   function init(manifest) {
     document.querySelectorAll('[data-scene]').forEach(function (el) {
@@ -412,14 +459,17 @@
       var canvas = el.querySelector('canvas.seq-canvas');
       var name = el.dataset.seq;
       if (canvas && name && SEQ) {
+        if (el.dataset.intro && !RM) s.intro = new Intro(s, el.dataset.intro);
         var seq = new SEQ.Sequence(name, manifest[name] || null, {
           mobileEntry: manifest[name + '@m'] || null,
           fallbackCount: parseInt(el.dataset.frames || '120', 10),
           firstIndex: 0,
           staticP: s.staticP,
-          staticOnly: RM
+          staticOnly: RM,
+          introFrames: s.intro ? s.intro.n : 0
         });
         s.player = new SEQ.Player(s, canvas, seq);
+        if (s.intro && s.intro.state === 'off') s.intro.end();
         // a render háttere dönti el a jelenet tónusát (fehér G3-renderre a hero is világos lesz)
         (function (sc) {
           sc.player.onTone = function (tone) {
@@ -475,7 +525,7 @@
       // iOS / Android: a címsor be- és kicsúszása csak a magasságot változtatja, görgetés közben.
       // A jelenetek vh-ban, a stage svh-ban mért, tehát nem mozdulnak: nem kell a teljes újramérés (ez kényszerített elrendezés).
       var w = window.innerWidth;
-      if (w === lastW && Math.abs(window.innerHeight - vh) < 160 && LITE) { vh = window.innerHeight; return; }
+      if (w === lastW && Math.abs(window.innerHeight - vh) < 160 && COARSE) { vh = window.innerHeight; return; }
       lastW = w;
       clearTimeout(rT); rT = setTimeout(measure, 80);
     });
@@ -487,7 +537,7 @@
 
     forceAll = true;
     measure();
-    try { var gl = /[?&]lite=0\b/.test(location.search) ? 0 : +sessionStorage.getItem(GOV_KEY) || 0; if (gl) setPerfLevel(gl, false); } catch (e) {}
+    try { sessionStorage.removeItem('phanera-perf'); } catch (e) {}   // a régi (v5) önmérés munkamenetre mentett szintje ne ragadjon meg
     doc.classList.add('ready');
     debugJump();
     updatePriorities(window.scrollY);
@@ -496,7 +546,7 @@
 
   /* előnézeti képernyőképekhez: ?at=<jelenet>:<0..1> – oda görget, simítás nélkül */
   function debugJump() {
-    var m = /[?&]at=([a-z]+):([\d.]+)/.exec(location.search);
+    var m = /[?&]at=([\w-]+):([\d.]+)/.exec(location.search);
     if (!m) return;
     var s = scenes.filter(function (x) { return x.name === m[1]; })[0];
     if (!s) {
@@ -515,6 +565,7 @@
   function safeInit(m) {
     if (started) return; started = true;
     try { init(m || {}); } catch (e) { doc.classList.add('rm', 'ready'); }   // végső tartalék: statikus, olvasható elrendezés
+    if (!scenes.some(function (s) { return s.intro && s.intro.state !== 'off'; })) doc.classList.add('hero-go');   // nyitány nélkül a cím azonnal indul
   }
   function start() {
     if (!SEQ) { safeInit({}); return; }

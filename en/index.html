@@ -70,7 +70,7 @@
 </script>
 <link rel="preload" href="/fonts/InstrumentSans-VF.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/Newsreader-Italic-VF.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/style.css?v=20261128a">
+<link rel="stylesheet" href="/css/style.css?v=20261203b">
 <script>
   // korai beállítás: JS van, csökkentett mozgás, nyelv (villanás nélkül).
   // Az /en/ URL mindig angol (a keresők ezt indexelik); a gyökérben a mentett nyelvválasztás érvényes.
@@ -78,14 +78,14 @@
     var d = document.documentElement;
     d.classList.remove('nojs');
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('rm');
-    // lite mód (iOS, telefon, kevés memória / mag, adatkímélés): a drága görgetési effektek nélkül. Teszt: ?lite=0 / ?lite=1
+    // lite mód: csak adatkímélésnél vagy nagyon kevés memóriánál (a telefon és az iOS önmagában nem ok). Teszt: ?lite=0 / ?lite=1
     try {
-      var n = navigator, q = /[?&]lite=([01])\b/.exec(location.search), ua = n.userAgent || '';
-      var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && n.maxTouchPoints > 1);
-      var weak = ios || matchMedia('(max-width: 820px), (pointer: coarse) and (max-width: 1100px)').matches ||
-                 n.deviceMemory <= 4 || n.hardwareConcurrency <= 4 || (n.connection && n.connection.saveData);
+      var n = navigator, q = /[?&]lite=([01])\b/.exec(location.search);
+      var weak = n.deviceMemory <= 2 || (n.connection && n.connection.saveData);
       if (q ? q[1] === '1' : weak) d.classList.add('lite');
     } catch (e) {}
+    // időzített hero-nyitány (page.js: Intro) – csak a lap tetején, mozgással, horgony és ?at= nélkül; 6 s-os biztonsági háló a címnek
+    try { if (!d.classList.contains('rm') && !location.hash && !/[?&]at=/.test(location.search) && !(window.scrollY > 4)) { d.classList.add('hero-intro'); setTimeout(function () { d.classList.add('hero-go'); }, 6000); } } catch (e) {}
     if (d.getAttribute('data-page-lang') === 'en') return;
     try { var l = localStorage.getItem('phanera-lang'); if (l === 'en') { d.dataset.lang = l; d.lang = l; } } catch (e) {}
   })();
@@ -99,6 +99,7 @@
     <svg class="lockup" viewBox="0 0 4419.5 940.0" aria-hidden="true"><path class="lockup__mark" d="M235 940 345.95 888.26V0L235 51.74ZM194.33 744.19V621.64C144.21 589.79 110.95 533.78 110.95 470C110.95 406.22 144.21 350.21 194.33 318.36V195.81C81.16 235.5 0 343.27 0 470C0 596.73 81.16 704.5 194.33 744.19ZM580.95 470C580.95 343.27 499.8 235.5 386.62 195.81V318.36C436.74 350.21 470 406.22 470 470C470 533.78 436.74 589.79 386.62 621.64V744.19C499.8 704.5 580.95 596.73 580.95 470Z"/><path d="M860.95 940 938.95 903.63V659.62C983.13 703.27 1042.58 730 1107.95 730C1244.37 730 1354.95 613.59 1354.95 470C1354.95 326.41 1244.37 210 1107.95 210C1042.58 210 983.13 236.73 938.95 280.38V220H860.95ZM4341.46 720H4419.46V220H4341.46V280.38C4297.28 236.73 4237.84 210 4172.46 210C4036.05 210 3925.46 326.41 3925.46 470C3925.46 613.59 4036.05 730 4172.46 730C4237.84 730 4297.28 703.27 4341.46 659.62ZM2334.95 720H2412.95V220H2334.95V280.38C2290.77 236.73 2231.33 210 2165.95 210C2029.54 210 1918.95 326.41 1918.95 470C1918.95 613.59 2029.54 730 2165.95 730C2231.33 730 2290.77 703.27 2334.95 659.62ZM3490.95 472.37V467.63C3490.86 457.35 3490.21 447.21 3489.02 437.24H3489.01C3473.71 309.11 3369.82 210 3243.95 210C3107.54 210 2996.95 326.41 2996.95 470C2996.95 613.59 3107.54 730 3243.95 730C3337.3 730 3418.56 675.49 3460.56 595.06L3392.56 555.8C3365.41 619.29 3309.06 662.92 3243.95 662.92C3161.94 662.92 3093.83 593.7 3080.45 502.76H3489.02C3490.21 492.79 3490.86 482.65 3490.95 472.37ZM1410.95 720H1488.95V436H1492.07C1492.07 348.23 1556.94 277.08 1636.95 277.08C1716.97 277.08 1781.83 348.23 1781.83 436H1784.95V720H1862.95V435H1862.95C1862.41 310.64 1761.43 210 1636.95 210C1580.35 210 1528.6 230.81 1488.95 265.2V0L1410.95 36.37ZM2331.83 470C2331.83 576.55 2257.56 662.92 2165.95 662.92C2074.34 662.92 2000.07 576.55 2000.07 470C2000.07 363.45 2074.34 277.08 2165.95 277.08C2257.56 277.08 2331.83 363.45 2331.83 470ZM4338.34 470C4338.34 576.55 4264.08 662.92 4172.46 662.92C4080.85 662.92 4006.58 576.55 4006.58 470C4006.58 363.45 4080.85 277.08 4172.46 277.08C4264.08 277.08 4338.34 363.45 4338.34 470ZM1273.83 470C1273.83 576.55 1199.56 662.92 1107.95 662.92C1016.34 662.92 942.07 576.55 942.07 470C942.07 363.45 1016.34 277.08 1107.95 277.08C1199.56 277.08 1273.83 363.45 1273.83 470ZM2488.95 720H2566.95V436H2570.07C2570.07 348.23 2634.94 277.08 2714.95 277.08C2794.97 277.08 2859.83 348.23 2859.83 436H2862.95V720H2940.95V435C2940.41 310.64 2839.43 210 2714.95 210C2658.35 210 2606.6 230.81 2566.95 265.2V220H2488.95ZM3542.95 720H3620.95V436H3624.07C3624.07 348.23 3688.94 277.08 3768.95 277.08C3815.51 277.08 3856.94 301.17 3883.44 338.6L3917.46 265.64C3877.75 230.99 3825.8 210 3768.95 210C3712.35 210 3660.6 230.81 3620.95 265.2V220H3542.95ZM3407.45 437.24H3080.45C3093.83 346.3 3161.94 277.08 3243.95 277.08C3325.96 277.08 3394.07 346.3 3407.45 437.24Z"/></svg>
   </a>
   <nav class="nav__links" aria-label="Fejezetek / Chapters">
+    <a href="#miert"><span data-l="hu" lang="hu">Miért</span><span data-l="en" lang="en">Why</span></a><!-- WHY: nav link -->
     <a href="#latni">Sight</a>
     <a href="#kezelni"><span data-l="hu" lang="hu">Plazma</span><span data-l="en" lang="en">Plasma</span></a>
     <a href="#arc"><span data-l="hu" lang="hu">Forma</span><span data-l="en" lang="en">Design</span></a>
@@ -115,8 +116,8 @@
 <!-- 1 · HERO (sötét; a kockák csak sötét render esetén látszanak) ------------------------------------------------------------- -->
 <section class="scene scene--hero t-black" id="hero" style="--len:280"
   data-scene="hero" data-seq="hero" data-nav="dark" data-require-tone="dark"
-  data-frames="150" data-static="1" data-hold="0.1"
-  data-fit-mobile=".25" data-focus="0.5 0.5">
+  data-frames="150" data-static="1" data-hold="0.1" data-intro="60 2.5"
+  data-fit-mobile=".25" data-fit-mobile-portrait=".5" data-focus="0.5 0.5">
   <div class="stage seq-off" data-tone="dark">
     <canvas class="seq-canvas" aria-hidden="true"></canvas>
     <div class="copy copy--hero scrim-bottom intro-fade" data-step="-1 -1 .16 .26">
@@ -154,6 +155,90 @@
   </div>
 </section>
 
+<!-- WHY:BEGIN why ===========================================================
+     MIÉRT · a probléma (fehér). Három szám egymás után; mindegyik „előhívódik”: halvány, szinte láthatatlan
+     számjegyekből egy ibolya vonal tintává hívja elő (a név-jelenet motívuma, itt adatra).
+     Források: lábléc, „Részletek és források” (WHY:BEGIN sources). Animáció: js/why.js (data-why-*), szöveg: page.js (data-a, data-fill). -->
+<section class="scene scene--why t-white" id="miert" style="--len:360" data-scene="why" data-why data-nav="light">
+  <div class="stage">
+    <div class="copy why-beat why-beat--scale">
+      <div class="why-beat__in" data-a=".0 .06 .29 .35">
+        <p class="figure why-figure">
+          <span class="why-dev">
+            <span class="figure__n why-dev__ghost" aria-hidden="true"><span data-l="hu">18,6<span class="figure__u">millió</span></span><span data-l="en">18.6<span class="figure__u">million</span></span></span>
+            <span class="figure__n why-dev__ink" data-why-wipe=".02 .2"><span class="why-wipe-in"><span data-l="hu" lang="hu">18,6<span class="figure__u">millió</span></span><span data-l="en" lang="en">18.6<span class="figure__u">million</span></span></span></span>
+            <i class="why-dev__line" data-why-line=".02 .2" aria-hidden="true"></i>
+          </span>
+        </p>
+        <p class="body why-text"><span data-l="hu" lang="hu">Ennyi ember élt diabéteszes lábfekéllyel a&nbsp;világon, a&nbsp;2016-os becslés szerint.</span><span data-l="en" lang="en">people worldwide were living with a diabetic foot ulcer, by the 2016 estimate.</span></p>
+        <p class="caption why-src">Zhang et al., Diabetes&nbsp;Care&nbsp;2020</p>
+      </div>
+    </div>
+    <figure class="why-units why-units--people" data-why-o=".0 .06 .29 .35" aria-hidden="true">
+      <div class="why-units__f">
+        <i class="why-units__g"></i>
+        <div class="why-units__ink" data-why-wipe=".03 .22"><div class="why-wipe-in"><i class="why-units__d"></i></div></div>
+        <i class="why-dev__line" data-why-line=".03 .22"></i>
+      </div>
+      <figcaption class="caption"><span data-l="hu" lang="hu">1 pont = 10&nbsp;000 ember · 1860 pont</span><span data-l="en" lang="en">1 dot = 10,000 people · 1,860 dots</span></figcaption>
+    </figure>
+    <div class="copy why-beat why-beat--scale">
+      <div class="why-beat__in" data-a=".35 .41 .63 .69">
+        <p class="figure why-figure">
+          <span class="why-dev">
+            <span class="figure__n why-dev__ghost" aria-hidden="true"><span data-l="hu">30,5<span class="figure__u">%</span></span><span data-l="en">30.5<span class="figure__u">%</span></span></span>
+            <span class="figure__n why-dev__ink" data-why-wipe=".37 .53"><span class="why-wipe-in"><span data-l="hu" lang="hu">30,5<span class="figure__u">%</span></span><span data-l="en" lang="en">30.5<span class="figure__u">%</span></span></span></span>
+            <i class="why-dev__line" data-why-line=".37 .53" aria-hidden="true"></i>
+          </span>
+        </p>
+        <p class="body why-text"><span data-l="hu" lang="hu">Ennyien halnak meg öt éven belül a&nbsp;diabéteszes lábfekéllyel élők közül.</span><span data-l="en" lang="en">of people with a diabetic foot ulcer die within five years.</span></p>
+        <p class="caption why-src"><span data-l="hu" lang="hu">Ötéves halálozás, összesített adatok · Armstrong et al., J&nbsp;Foot&nbsp;Ankle&nbsp;Res 2020</span><span data-l="en" lang="en">Five-year mortality, pooled data · Armstrong et al., J&nbsp;Foot&nbsp;Ankle&nbsp;Res 2020</span></p>
+      </div>
+    </div>
+    <figure class="why-units why-units--mort" data-why-o=".35 .41 .63 .69" aria-hidden="true">
+      <div class="why-mort">
+        <p class="why-mort__l"><span data-l="hu" lang="hu">Diabéteszes lábfekély</span><span data-l="en" lang="en">Diabetic foot ulcer</span><b><span data-l="hu" lang="hu">305 / 1000</span><span data-l="en" lang="en">305 / 1,000</span></b></p>
+        <div class="why-units__f" style="--cols:40; --rows:25">
+          <i class="why-units__g" style="--w:40; --h:25"></i>
+          <div class="why-units__ink" data-why-wipe=".37 .55"><div class="why-wipe-in"><i class="why-units__d" style="--w:40; --h:7"></i><i class="why-units__d" style="--w:25; --h:1; --y:7"></i></div></div>
+          <i class="why-dev__line" data-why-line=".37 .55"></i>
+        </div>
+      </div>
+      <div class="why-mort why-mort--muted">
+        <p class="why-mort__l"><span data-l="hu" lang="hu">Összes daganatos betegség</span><span data-l="en" lang="en">All cancers</span><b><span data-l="hu" lang="hu">310 / 1000</span><span data-l="en" lang="en">310 / 1,000</span></b></p>
+        <div class="why-units__f" style="--cols:40; --rows:25">
+          <i class="why-units__g" style="--w:40; --h:25"></i>
+          <div class="why-units__ink" data-why-wipe=".42 .6"><div class="why-wipe-in"><i class="why-units__d" style="--w:40; --h:7"></i><i class="why-units__d" style="--w:30; --h:1; --y:7"></i></div></div>
+          <i class="why-dev__line" data-why-line=".42 .6"></i>
+        </div>
+      </div>
+      <figcaption class="caption"><span data-l="hu" lang="hu">Öt év alatt, 1000 betegből · 1 pont = 1 ember</span><span data-l="en" lang="en">Within five years, per 1,000 patients · 1 dot = 1 person</span></figcaption>
+    </figure>
+    <div class="copy why-beat why-beat--scale">
+      <div class="why-beat__in" data-a=".69 .75">
+        <p class="figure why-figure">
+          <span class="why-dev">
+            <span class="figure__n why-dev__ghost" aria-hidden="true"><span data-l="hu">11&nbsp;649</span><span data-l="en">11,649</span></span>
+            <span class="figure__n why-dev__ink" data-why-wipe=".71 .87"><span class="why-wipe-in"><span data-l="hu" lang="hu">11&nbsp;649</span><span data-l="en" lang="en">11,649</span></span></span>
+            <i class="why-dev__line" data-why-line=".71 .87" aria-hidden="true"></i>
+          </span>
+        </p>
+        <p class="body why-text"><span data-l="hu" lang="hu">Ennyi boka feletti amputáció volt Magyarországon 2017 és 2019 között, minden&nbsp;okot együtt számolva.</span><span data-l="en" lang="en">major (above-ankle) amputations in Hungary, 2017–2019, from all causes.</span></p>
+        <p class="caption why-src">Kolossváry et al., Vasa&nbsp;2022</p>
+      </div>
+    </div>
+    <figure class="why-units why-units--amp" data-why-o=".69 .75" aria-hidden="true">
+      <div class="why-units__f" style="--cols:100; --rows:117">
+        <i class="why-units__g" style="--w:100; --h:116"></i><i class="why-units__g" style="--w:49; --h:1; --y:116"></i>
+        <div class="why-units__ink" data-why-wipe=".71 .9"><div class="why-wipe-in"><i class="why-units__d" style="--w:100; --h:116"></i><i class="why-units__d" style="--w:49; --h:1; --y:116"></i></div></div>
+        <i class="why-dev__line" data-why-line=".71 .9"></i>
+      </div>
+      <figcaption class="caption"><span data-l="hu" lang="hu">1 pont = 1 amputáció</span><span data-l="en" lang="en">1 dot = 1 amputation</span></figcaption>
+    </figure>
+  </div>
+</section>
+<!-- WHY:END why -->
+
 <!-- 3 · KIJELENTÉS ------------------------------------------------------- -->
 <section class="scene scene--statement t-white" id="allitas" style="--len:190" data-scene="statement" data-nav="light">
   <div class="stage">
@@ -165,6 +250,79 @@
     </div>
   </div>
 </section>
+
+<!-- WHY:BEGIN unseen ========================================================
+     REJTVE · 350 seb (sötét). Egy pont = egy seb a FLAAG-vizsgálatból (Le et al. 2021). A darabszámok a vizsgálatéi,
+     a pontok helye szemléltető (tools/make_why_fields.py generálja a WHYFIELD blokkot). Ütemek:
+     350 seb → 287 magas terhelés (szövetminta) → a klinikai jelek 44-et jeleztek (85 % rejtve) →
+     az ibolya vonal végighalad, és a fluoreszcens kép további 131-et hív elő vörösen (4×) → 112 így is rejtve. -->
+<section class="scene scene--unseen t-black" id="rejtett" style="--len:560" data-scene="unseen" data-why data-nav="dark">
+  <div class="stage">
+    <div class="copy why-beat">
+      <div class="why-beat__in" data-a=".0 .06 .18 .22">
+        <h2 class="headline headline--sm"><span data-l="hu" lang="hu">350 seb. <span class="soft">Mindegyikből szövetminta.</span></span><span data-l="en" lang="en">350 wounds. <span class="soft">A tissue sample from each.</span></span></h2>
+        <p class="body why-text"><span data-l="hu" lang="hu">Minden pont egy seb.</span><span data-l="en" lang="en">Each dot is one wound.</span></p>
+      </div>
+    </div>
+    <div class="copy why-beat">
+      <div class="why-beat__in" data-a=".22 .28 .4 .44">
+        <p class="figure why-figure">
+          <span class="why-dev">
+            <span class="figure__n why-dev__ghost" aria-hidden="true">82<span class="figure__u">%</span></span>
+            <span class="figure__n why-dev__ink" data-why-wipe=".23 .35"><span class="why-wipe-in">82<span class="figure__u">%</span></span></span>
+            <i class="why-dev__line" data-why-line=".23 .35" aria-hidden="true"></i>
+          </span>
+        </p>
+        <p class="body why-text"><span data-l="hu" lang="hu">A&nbsp;sebek ekkora részében volt sok baktérium: 287 a&nbsp;350‑ből, a&nbsp;szövetminta szerint.</span><span data-l="en" lang="en">of the wounds carried a high bacterial load: 287 of 350, by tissue sample.</span></p>
+      </div>
+    </div>
+    <div class="copy why-beat">
+      <div class="why-beat__in" data-a=".44 .5 .62 .66">
+        <p class="figure why-figure">
+          <span class="why-dev">
+            <span class="figure__n why-dev__ghost" aria-hidden="true">85<span class="figure__u">%</span></span>
+            <span class="figure__n why-dev__ink" data-why-wipe=".45 .57"><span class="why-wipe-in">85<span class="figure__u">%</span></span></span>
+            <i class="why-dev__line" data-why-line=".45 .57" aria-hidden="true"></i>
+          </span>
+        </p>
+        <p class="body why-text"><span data-l="hu" lang="hu">Ezeknek ekkora része rejtve maradt, ha csak a&nbsp;klinikai jelekre hagyatkoztak.</span><span data-l="en" lang="en">of these went unnoticed on clinical signs alone.</span></p>
+      </div>
+    </div>
+    <div class="copy why-beat">
+      <div class="why-beat__in" data-a=".66 .72">
+        <p class="figure why-figure">
+          <span class="why-dev">
+            <span class="figure__n why-dev__ghost" aria-hidden="true">4<span class="figure__u why-x">×</span></span>
+            <span class="figure__n why-dev__ink" data-why-wipe=".66 .84"><span class="why-wipe-in"><span class="sr" data-l="hu" lang="hu">négyszer</span><span class="sr" data-l="en" lang="en">four times</span><span aria-hidden="true">4<span class="figure__u why-x">×</span></span></span></span>
+            <i class="why-dev__line" data-why-line=".66 .84" aria-hidden="true"></i>
+          </span>
+        </p>
+        <p class="body why-text"><span data-l="hu" lang="hu">Ennyiszer több ilyen sebet találtak meg, amikor a&nbsp;klinikai jelek mellé fluoreszcens kép is&nbsp;került.</span><span data-l="en" lang="en">as many were found when a fluorescence image was added to the clinical signs.</span></p>
+        <p class="note why-note" data-a=".88 .94"><span data-l="hu" lang="hu">112 seb így is rejtve maradt. A&nbsp;fluoreszcens kép nem diagnózis: a&nbsp;felszínt látja, és nagyobb terhelésnél jelez.</span><span data-l="en" lang="en">112 still went unseen. A fluorescence image is not a diagnosis: it reads the surface, and signals at higher loads.</span></p>
+      </div>
+    </div>
+    <div class="copy why-legend">
+      <ul class="why-keys">
+        <li data-a=".0 .07"><i class="why-key why-key--base"></i><span data-l="hu" lang="hu">seb</span><span data-l="en" lang="en">wound</span><b>350</b></li>
+        <li data-a=".24 .32"><i class="why-key why-key--load"></i><span data-l="hu" lang="hu">sok baktérium (szövetminta)</span><span data-l="en" lang="en">high load (tissue sample)</span><b>287</b></li>
+        <li data-a=".46 .53"><i class="why-key why-key--css"></i><span data-l="hu" lang="hu">jelezték a klinikai jelek</span><span data-l="en" lang="en">flagged by clinical signs</span><b>44</b></li>
+        <li data-a=".72 .82"><i class="why-key why-key--fl"></i><span data-l="hu" lang="hu">+ a fluoreszcens kép</span><span data-l="en" lang="en">+ fluorescence image</span><b>131</b></li>
+      </ul>
+      <p class="caption why-src" data-a=".0 .07"><span data-l="hu" lang="hu">Le et al., Adv&nbsp;Wound&nbsp;Care 2021 (FLAAG). A&nbsp;pontok helye szemléltető, a&nbsp;számuk a&nbsp;vizsgálaté.</span><span data-l="en" lang="en">Le et al., Adv&nbsp;Wound&nbsp;Care 2021 (FLAAG). Dot positions are illustrative; the counts are the study’s.</span></p>
+    </div>
+    <figure class="why-disc why-disc--unseen">
+<!-- WHYFIELD:BEGIN unseen -->
+<svg class="why-dots why-dots--base" viewBox="0 0 400 400" aria-hidden="true" focusable="false" data-why-o=".0 .07"><path d="M201 202h.01M190 185h.01M218 200h.01M208 185h.01M191 217h.01M210 217h.01M179 201h.01M172 216h.01M199 168h.01M228 218h.01M160 202h.01M170 182h.01M181 166h.01M228 184h.01M181 234h.01M218 166h.01M219 235h.01M200 233h.01M239 201h.01M210 151h.01M209 249h.01M151 217h.01M249 185h.01M160 165h.01M163 235h.01M191 251h.01M238 233h.01M259 199h.01M229 149h.01M192 151h.01M152 185h.01M240 165h.01M250 216h.01M171 149h.01M229 251h.01M142 199h.01M200 267h.01M202 133h.01M141 235h.01M258 234h.01M268 217h.01M141 167h.01M152 251h.01M172 252h.01M153 151h.01M219 268h.01M257 168h.01M221 132h.01M182 265h.01M268 184h.01M278 199h.01M238 269h.01M248 151h.01M179 133h.01M133 184h.01M124 199h.01M160 268h.01M132 215h.01M239 133h.01M248 252h.01M210 282h.01M189 285h.01M266 151h.01M121 165h.01M162 132h.01M134 150h.01M134 251h.01M190 117h.01M171 115h.01M257 265h.01M228 115h.01M286 183h.01M269 250h.01M279 166h.01M210 115h.01M276 233h.01M121 232h.01M287 216h.01M143 134h.01M170 285h.01M248 285h.01M228 283h.01M114 184h.01M152 282h.01M247 115h.01M114 149h.01M112 218h.01M276 266h.01M259 133h.01M286 150h.01M152 116h.01M141 267h.01M286 249h.01M122 134h.01M296 234h.01M220 100h.01M113 251h.01M180 99h.01M200 101h.01M201 299h.01M266 117h.01M296 200h.01M180 300h.01M305 184h.01M297 166h.01M95 216h.01M93 183h.01M132 283h.01M133 118h.01M103 200h.01M122 268h.01M162 100h.01M161 300h.01M279 133h.01M240 302h.01M103 166h.01M220 300h.01M104 232h.01M238 99h.01M317 199h.01M259 299h.01M306 151h.01M306 251h.01M306 218h.01M93 252h.01M269 282h.01M114 282h.01M114 116h.01M173 316h.01M92 152h.01M86 235h.01M192 316h.01M287 284h.01M85 166h.01M297 134h.01M227 317h.01M140 100h.01M103 266h.01M191 83h.01M286 115h.01M141 301h.01M208 83h.01M76 185h.01M151 317h.01M316 166h.01M296 266h.01M325 216h.01M151 83h.01M84 200h.01M229 84h.01M103 132h.01M259 99h.01M210 318h.01M124 101h.01M171 84h.01M316 234h.01M278 100h.01M278 299h.01M75 218h.01M123 299h.01M250 318h.01M268 316h.01M94 283h.01M315 266h.01M326 182h.01M249 81h.01M220 68h.01M66 167h.01M134 318h.01M335 234h.01M238 335h.01M326 249h.01M305 282h.01M75 151h.01M325 148h.01M64 201h.01M334 165h.01M296 100h.01M201 335h.01M201 67h.01M162 333h.01M63 233h.01M308 117h.01M133 82h.01M84 265h.01M83 131h.01M113 85h.01M181 66h.01M257 66h.01M180 335h.01M269 85h.01M317 132h.01M104 301h.01M335 200h.01M220 334h.01M239 65h.01M161 67h.01M344 184h.01M74 251h.01M141 67h.01M54 184h.01M296 302h.01M92 115h.01M56 216h.01M104 100h.01M209 51h.01M260 335h.01M191 351h.01M287 83h.01M112 316h.01M326 116h.01M343 150h.01M85 302h.01M55 149h.01M57 249h.01M286 318h.01M229 50h.01M345 216h.01M324 284h.01M66 133h.01M83 101h.01M142 334h.01M64 265h.01M335 266h.01M277 66h.01M74 282h.01M171 351h.01M209 352h.01M44 200h.01M191 51h.01M227 349h.01M75 118h.01M279 332h.01M308 318h.01M171 49h.01M45 234h.01M45 166h.01M94 316h.01M336 134h.01M317 100h.01M307 82h.01M250 49h.01M343 251h.01M356 233h.01M122 66h.01M124 335h.01M355 201h.01M250 352h.01M103 332h.01M295 332h.01M316 301h.01M35 182h.01M344 283h.01M66 300h.01M151 349h.01M353 134h.01M44 133h.01M365 217h.01M354 167h.01M221 31h.01M268 49h.01M132 48h.01M151 48h.01M93 82h.01M354 265h.01M268 349h.01M298 65h.01M161 366h.01M364 182h.01M239 366h.01M201 366h.01M44 266h.01M35 150h.01M180 366h.01M373 200h.01M112 350h.01M27 168h.01M334 98h.01M102 67h.01M346 117h.01M56 285h.01M364 249h.01M219 368h.01M326 318h.01M200 32h.01M143 32h.01M314 334h.01M131 351h.01M258 368h.01M181 32h.01M85 66h.01M35 216h.01M76 317h.01M35 251h.01M336 299h.01M26 235h.01M74 83h.01M65 99h.01M162 31h.01M54 115h.01M373 233h.01M240 33h.01M327 81h.01M317 66h.01M112 50h.01M287 51h.01M364 149h.01M208 384h.01M287 351h.01M15 218h.01M363 115h.01M56 318h.01M26 266h.01M142 367h.01M84 335h.01M45 99h.01M278 34h.01M383 217h.01M25 201h.01M189 17h.01M384 184h.01M192 383h.01M259 32h.01M35 117h.01M306 50h.01M124 33h.01M374 134h.01M374 167h.01M123 366h.01M364 282h.01M34 285h.01M354 299h.01M93 48h.01M384 250h.01M16 249h.01M18 184h.01M46 299h.01M94 350h.01M306 351h.01M374 266h.01M18 151h.01M382 151h.01M172 384h.01M55 82h.01M346 85h.01M209 16h.01M66 333h.01M229 384h.01M133 383h.01M345 317h.01" stroke-width="7.4"/></svg>
+<svg class="why-dots why-dots--load" viewBox="0 0 400 400" aria-hidden="true" focusable="false" data-why-o=".24 .32"><path d="M201 202h.01M190 185h.01M208 185h.01M191 217h.01M210 217h.01M179 201h.01M172 216h.01M199 168h.01M228 218h.01M170 182h.01M181 166h.01M228 184h.01M181 234h.01M218 166h.01M219 235h.01M239 201h.01M210 151h.01M209 249h.01M151 217h.01M249 185h.01M160 165h.01M163 235h.01M191 251h.01M229 149h.01M192 151h.01M152 185h.01M240 165h.01M171 149h.01M229 251h.01M142 199h.01M200 267h.01M202 133h.01M141 235h.01M268 217h.01M141 167h.01M152 251h.01M153 151h.01M219 268h.01M257 168h.01M221 132h.01M182 265h.01M268 184h.01M278 199h.01M238 269h.01M248 151h.01M133 184h.01M124 199h.01M160 268h.01M210 282h.01M189 285h.01M266 151h.01M121 165h.01M162 132h.01M134 150h.01M134 251h.01M190 117h.01M171 115h.01M228 115h.01M286 183h.01M269 250h.01M279 166h.01M210 115h.01M276 233h.01M121 232h.01M287 216h.01M143 134h.01M170 285h.01M248 285h.01M228 283h.01M152 282h.01M114 149h.01M112 218h.01M259 133h.01M286 150h.01M152 116h.01M141 267h.01M286 249h.01M122 134h.01M296 234h.01M220 100h.01M113 251h.01M180 99h.01M200 101h.01M266 117h.01M296 200h.01M305 184h.01M297 166h.01M95 216h.01M93 183h.01M132 283h.01M133 118h.01M103 200h.01M122 268h.01M162 100h.01M240 302h.01M103 166h.01M220 300h.01M238 99h.01M317 199h.01M259 299h.01M306 151h.01M306 251h.01M306 218h.01M269 282h.01M114 116h.01M173 316h.01M92 152h.01M86 235h.01M192 316h.01M287 284h.01M297 134h.01M227 317h.01M140 100h.01M103 266h.01M286 115h.01M76 185h.01M296 266h.01M325 216h.01M151 83h.01M84 200h.01M229 84h.01M210 318h.01M124 101h.01M171 84h.01M316 234h.01M278 100h.01M278 299h.01M75 218h.01M123 299h.01M268 316h.01M94 283h.01M315 266h.01M326 182h.01M249 81h.01M220 68h.01M66 167h.01M134 318h.01M335 234h.01M238 335h.01M326 249h.01M75 151h.01M325 148h.01M64 201h.01M334 165h.01M296 100h.01M201 335h.01M201 67h.01M162 333h.01M63 233h.01M308 117h.01M133 82h.01M84 265h.01M83 131h.01M113 85h.01M181 66h.01M180 335h.01M317 132h.01M104 301h.01M335 200h.01M220 334h.01M239 65h.01M161 67h.01M344 184h.01M74 251h.01M141 67h.01M54 184h.01M296 302h.01M56 216h.01M104 100h.01M191 351h.01M287 83h.01M112 316h.01M326 116h.01M343 150h.01M85 302h.01M55 149h.01M57 249h.01M286 318h.01M229 50h.01M345 216h.01M66 133h.01M83 101h.01M142 334h.01M64 265h.01M335 266h.01M277 66h.01M44 200h.01M191 51h.01M227 349h.01M75 118h.01M279 332h.01M308 318h.01M171 49h.01M45 234h.01M45 166h.01M336 134h.01M250 49h.01M122 66h.01M124 335h.01M355 201h.01M250 352h.01M103 332h.01M295 332h.01M316 301h.01M35 182h.01M344 283h.01M66 300h.01M151 349h.01M353 134h.01M44 133h.01M365 217h.01M354 167h.01M221 31h.01M268 49h.01M132 48h.01M151 48h.01M93 82h.01M354 265h.01M268 349h.01M298 65h.01M161 366h.01M364 182h.01M201 366h.01M44 266h.01M35 150h.01M112 350h.01M27 168h.01M346 117h.01M364 249h.01M219 368h.01M326 318h.01M200 32h.01M143 32h.01M314 334h.01M131 351h.01M258 368h.01M181 32h.01M85 66h.01M35 216h.01M76 317h.01M35 251h.01M26 235h.01M74 83h.01M65 99h.01M162 31h.01M54 115h.01M373 233h.01M240 33h.01M327 81h.01M317 66h.01M112 50h.01M287 51h.01M364 149h.01M208 384h.01M15 218h.01M363 115h.01M56 318h.01M142 367h.01M84 335h.01M45 99h.01M278 34h.01M383 217h.01M25 201h.01M189 17h.01M192 383h.01M35 117h.01M306 50h.01M374 134h.01M374 167h.01M123 366h.01M364 282h.01M34 285h.01M93 48h.01M384 250h.01M18 184h.01M46 299h.01M94 350h.01M306 351h.01M374 266h.01M18 151h.01M172 384h.01M55 82h.01M346 85h.01M66 333h.01M229 384h.01M133 383h.01M345 317h.01" stroke-width="7.4"/></svg>
+<svg class="why-dots why-dots--css" viewBox="0 0 400 400" aria-hidden="true" focusable="false" data-why-o=".46 .53"><path d="M191 217h.01M199 168h.01M240 165h.01M171 149h.01M200 267h.01M202 133h.01M278 199h.01M160 268h.01M266 151h.01M121 165h.01M143 134h.01M170 285h.01M152 282h.01M259 133h.01M266 117h.01M296 200h.01M132 283h.01M133 118h.01M306 151h.01M114 116h.01M173 316h.01M287 284h.01M84 200h.01M63 233h.01M181 66h.01M335 200h.01M161 67h.01M54 184h.01M112 316h.01M57 249h.01M64 265h.01M44 200h.01M308 318h.01M124 335h.01M364 182h.01M200 32h.01M54 115h.01M208 384h.01M374 167h.01M34 285h.01M306 351h.01M18 151h.01M346 85h.01M345 317h.01" stroke-width="7.4"/></svg>
+<div class="why-wipe" data-why-wipe=".66 .84"><div class="why-wipe-in"><svg class="why-dots why-dots--fl" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><path d="M201 202h.01M228 184h.01M181 234h.01M218 166h.01M239 201h.01M210 151h.01M151 217h.01M249 185h.01M160 165h.01M163 235h.01M191 251h.01M152 185h.01M229 251h.01M268 217h.01M153 151h.01M182 265h.01M133 184h.01M210 282h.01M134 150h.01M134 251h.01M190 117h.01M171 115h.01M286 183h.01M279 166h.01M210 115h.01M276 233h.01M121 232h.01M287 216h.01M248 285h.01M286 249h.01M122 134h.01M220 100h.01M180 99h.01M200 101h.01M305 184h.01M297 166h.01M103 200h.01M162 100h.01M240 302h.01M103 166h.01M220 300h.01M238 99h.01M317 199h.01M259 299h.01M306 218h.01M297 134h.01M140 100h.01M325 216h.01M151 83h.01M210 318h.01M316 234h.01M278 100h.01M278 299h.01M75 218h.01M123 299h.01M268 316h.01M94 283h.01M315 266h.01M249 81h.01M220 68h.01M134 318h.01M238 335h.01M326 249h.01M75 151h.01M325 148h.01M334 165h.01M201 335h.01M201 67h.01M308 117h.01M84 265h.01M317 132h.01M220 334h.01M239 65h.01M344 184h.01M74 251h.01M141 67h.01M104 100h.01M191 351h.01M287 83h.01M326 116h.01M343 150h.01M85 302h.01M55 149h.01M286 318h.01M229 50h.01M345 216h.01M83 101h.01M277 66h.01M279 332h.01M45 234h.01M336 134h.01M122 66h.01M355 201h.01M250 352h.01M295 332h.01M344 283h.01M66 300h.01M151 349h.01M353 134h.01M44 133h.01M365 217h.01M354 167h.01M268 49h.01M132 48h.01M151 48h.01M201 366h.01M44 266h.01M112 350h.01M364 249h.01M219 368h.01M258 368h.01M85 66h.01M35 216h.01M26 235h.01M65 99h.01M373 233h.01M240 33h.01M112 50h.01M15 218h.01M363 115h.01M56 318h.01M142 367h.01M383 217h.01M25 201h.01M374 134h.01M93 48h.01M46 299h.01M374 266h.01M55 82h.01M229 384h.01M133 383h.01" stroke-width="7.4"/></svg></div></div>
+<i class="why-sweep" data-why-line=".66 .84" aria-hidden="true"></i>
+<!-- WHYFIELD:END unseen -->
+      <figcaption class="sr"><span data-l="hu" lang="hu">Ábra: 350 pont, egy pont egy seb. 287 sebben sok baktérium volt; a klinikai jelek ebből 44-et jeleztek, a fluoreszcens képpel kiegészítve további 131-et; 112 rejtve maradt.</span><span data-l="en" lang="en">Chart: 350 dots, one per wound. 287 wounds had a high bacterial load; clinical signs flagged 44 of them, adding fluorescence imaging flagged 131 more; 112 stayed unseen.</span></figcaption>
+    </figure>
+  </div>
+</section>
+<!-- WHY:END unseen -->
 
 <!-- 4 · FELÉPÍTÉS (exploded) --------------------------------------------- -->
 <section class="scene scene--exploded t-light" id="felepites" style="--len:420"
@@ -202,7 +360,6 @@
   <div class="stage">
     <canvas class="seq-canvas" aria-hidden="true"></canvas>
     <div class="copy copy--side scrim-top" data-step=".02 .1 .36 .44">
-      <p class="label" data-a=".02 .1 .36 .44">Sight · <span data-l="hu" lang="hu">ibolyafény</span><span data-l="en" lang="en">violet light</span></p>
       <p class="display display--uv" data-rise=".03 .13 .36 .44">405<span class="unit">nm</span></p>
     </div>
     <div class="copy copy--side scrim-top" data-step=".5 .58 .95 1.1">
@@ -245,11 +402,54 @@
           <text x="378.7" y="52" text-anchor="middle">601–664 nm</text>
         </svg>
         <p class="body"><span data-l="hu" lang="hu">A kamera szűrője csak ezt a két sávot engedi át. A&nbsp;képet az eszköz a&nbsp;saját kijelzőjén mutatja.</span><span data-l="en" lang="en">The camera’s filter passes only these two bands. The image appears on the device’s own display.</span></p>
-        <p class="caption"><span data-l="hu" lang="hu">Sötétben dolgozik. A felszínt látja.</span><span data-l="en" lang="en">It works in the dark. It reads the surface.</span></p>
       </div>
     </div>
   </div>
 </section>
+
+<!-- WHY:BEGIN lab ===========================================================
+     HIDEG PLAZMA · a szakirodalomban (sötét). Laborlemezen mért hatás (Klämpfl et al. 2012, in vitro) + őszinte
+     klinikai helyzet (Duda et al. 2025; IWGDF 2023). Utána a „Plazmakezelés” jelenet: „Hatást nem állítunk, laborlemezen mérjük.”
+     A lemez sematikus: 350 pont, tizedenként (315 / 31 / 3) halványul el; egy pont marad. -->
+<section class="scene scene--lab t-black" id="labor" style="--len:320" data-scene="lab" data-why data-nav="dark">
+  <div class="stage">
+    <div class="copy why-beat">
+      <div class="why-beat__in" data-a=".0 .06 .55 .61">
+        <p class="figure why-figure">
+          <span class="why-dev">
+            <span class="figure__n why-dev__ghost" aria-hidden="true">30<span class="figure__u">s</span></span>
+            <span class="figure__n why-dev__ink" data-why-wipe=".02 .14"><span class="why-wipe-in">30<span class="figure__u">s</span></span></span>
+            <i class="why-dev__line" data-why-line=".02 .14" aria-hidden="true"></i>
+          </span>
+        </p>
+        <p class="body why-text"><span data-l="hu" lang="hu">Ennyi szobalevegős hideg plazma után 4–6 nagyságrenddel kevesebb élő baktérium maradt az agarlemezen.</span><span data-l="en" lang="en">of cold room-air plasma, and live bacteria on agar plates fell by 4–6 orders of magnitude.</span></p>
+        <p class="caption why-src"><span data-l="hu" lang="hu">Laborban, nem betegen · Klämpfl et al., Appl&nbsp;Environ&nbsp;Microbiol 2012</span><span data-l="en" lang="en">In the lab, not in patients · Klämpfl et al., Appl&nbsp;Environ&nbsp;Microbiol 2012</span></p>
+      </div>
+    </div>
+    <div class="copy why-beat">
+      <div class="why-beat__in" data-a=".61 .67">
+        <h2 class="headline headline--sm"><span data-l="hu" lang="hu">Betegeken még nyitott kérdés.</span><span data-l="en" lang="en">In patients, still an open question.</span></h2>
+        <p class="body why-text"><span data-l="hu" lang="hu">A&nbsp;klinikai vizsgálatok kicsik, az eredmények vegyesek. A&nbsp;nemzetközi irányelv (IWGDF 2023) diabéteszes lábfekély gyógyítására nem javasolja.</span><span data-l="en" lang="en">Clinical trials are small and the results are mixed. The international guideline (IWGDF 2023) advises against it for healing diabetic foot ulcers.</span></p>
+        <p class="caption why-src">Duda et al., Int&nbsp;J&nbsp;Low&nbsp;Extrem&nbsp;Wounds 2025 · IWGDF&nbsp;2023</p>
+      </div>
+    </div>
+    <figure class="why-disc why-disc--lab">
+<!-- WHYFIELD:BEGIN lab -->
+<svg class="why-dots why-plate__rim" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><circle cx="200" cy="200" r="199"/></svg>
+<svg class="why-dots why-dots--g1" viewBox="0 0 400 400" aria-hidden="true" focusable="false" data-why-o="-1 -1 .14 .26"><path d="M201 200h.01M209 218h.01M210 183h.01M180 201h.01M190 217h.01M189 181h.01M171 217h.01M230 216h.01M201 166h.01M200 234h.01M219 233h.01M180 235h.01M160 200h.01M170 182h.01M240 202h.01M238 164h.01M161 233h.01M189 250h.01M209 149h.01M250 183h.01M192 150h.01M151 181h.01M239 235h.01M209 251h.01M160 167h.01M150 219h.01M250 218h.01M171 250h.01M230 250h.01M201 268h.01M259 199h.01M229 148h.01M257 233h.01M268 182h.01M248 250h.01M151 249h.01M270 218h.01M199 131h.01M219 133h.01M142 235h.01M150 149h.01M130 216h.01M220 267h.01M249 149h.01M278 201h.01M180 268h.01M130 183h.01M131 149h.01M121 200h.01M121 165h.01M159 132h.01M170 284h.01M241 267h.01M120 233h.01M240 131h.01M160 267h.01M257 133h.01M112 184h.01M142 132h.01M279 167h.01M189 114h.01M229 114h.01M191 286h.01M112 218h.01M277 235h.01M290 215h.01M211 115h.01M258 268h.01M230 284h.01M140 269h.01M270 251h.01M171 115h.01M132 253h.01M250 115h.01M112 149h.01M102 200h.01M199 99h.01M289 182h.01M219 99h.01M101 234h.01M278 268h.01M112 250h.01M151 114h.01M298 167h.01M290 150h.01M299 199h.01M122 266h.01M150 286h.01M248 286h.01M219 303h.01M308 218h.01M298 235h.01M288 251h.01M123 131h.01M201 303h.01M277 131h.01M101 166h.01M270 115h.01M239 300h.01M131 117h.01M240 99h.01M160 301h.01M131 285h.01M179 96h.01M190 318h.01M270 284h.01M82 201h.01M103 131h.01M309 184h.01M258 303h.01M93 185h.01M162 97h.01M93 217h.01M190 81h.01M317 165h.01M141 97h.01M210 82h.01M318 233h.01M316 201h.01M211 321h.01M290 286h.01M122 301h.01M90 150h.01M82 235h.01M299 133h.01M172 319h.01M111 113h.01M102 269h.01M250 81h.01M71 184h.01M82 167h.01M248 319h.01M307 253h.01M92 250h.01M289 114h.01M122 98h.01M231 82h.01M229 319h.01M151 81h.01M110 287h.01M151 318h.01M84 268h.01M319 132h.01M170 79h.01M82 130h.01M278 98h.01M181 337h.01M328 252h.01M328 216h.01M219 65h.01M278 304h.01M91 114h.01M221 335h.01M131 320h.01M132 82h.01M328 182h.01M162 337h.01M270 80h.01M337 233h.01M310 115h.01M202 65h.01M338 165h.01M63 167h.01M61 200h.01M328 150h.01M71 149h.01M298 304h.01M181 63h.01M338 200h.01M298 98h.01M201 336h.01M346 216h.01M93 284h.01M62 234h.01M102 99h.01M319 268h.01M290 81h.01M142 335h.01M102 304h.01M72 252h.01M162 62h.01M239 63h.01M241 337h.01M257 337h.01M111 79h.01M73 115h.01M61 133h.01M53 185h.01M260 63h.01M348 150h.01M346 182h.01M329 285h.01M52 148h.01M81 301h.01M210 354h.01M289 318h.01M231 48h.01M121 337h.01M111 321h.01M92 320h.01M53 218h.01M228 354h.01M308 320h.01M189 353h.01M190 48h.01M82 98h.01M210 48h.01M120 65h.01M72 284h.01M169 354h.01M61 268h.01M42 233h.01M327 113h.01M307 80h.01M42 198h.01M54 250h.01M279 64h.01M171 45h.01M338 131h.01M277 337h.01M319 99h.01M319 303h.01M149 352h.01M268 352h.01M44 131h.01M103 63h.01M250 48h.01M93 80h.01M359 200h.01M299 336h.01M357 166h.01M150 46h.01M34 219h.01M356 234h.01M249 354h.01M31 184h.01M62 302h.01M221 28h.01M368 183h.01M268 48h.01M64 97h.01M220 369h.01M359 132h.01M179 370h.01M366 218h.01M72 82h.01M349 115h.01M349 286h.01M113 46h.01M200 371h.01M101 335h.01M181 30h.01M132 354h.01M377 198h.01M358 270h.01M73 320h.01M131 46h.01M316 63h.01M300 65h.01M329 319h.01M366 149h.01M337 303h.01M327 80h.01M378 233h.01M24 200h.01M41 267h.01M33 150h.01M160 370h.01M33 253h.01M240 29h.01M289 48h.01M83 338h.01M356 301h.01M190 14h.01M161 28h.01M142 368h.01M240 371h.01M42 99h.01M378 166h.01M319 337h.01M140 30h.01M52 82h.01M82 64h.01M24 235h.01M23 166h.01M260 30h.01M209 388h.01M357 98h.01M190 386h.01M366 113h.01M123 369h.01M260 371h.01M278 372h.01M278 31h.01M121 30h.01M348 81h.01M385 150h.01M368 284h.01M14 218h.01M386 182h.01M93 352h.01M61 335h.01M307 355h.01M170 389h.01M152 12h.01M248 11h.01M209 12h.01M13 150h.01M230 13h.01M32 114h.01M338 337h.01M44 302h.01M169 12h.01M52 320h.01M90 47h.01" stroke-width="6.5"/></svg>
+<svg class="why-dots why-dots--g2" viewBox="0 0 400 400" aria-hidden="true" focusable="false" data-why-o="-1 -1 .26 .37"><path d="M221 199h.01M218 167h.01M181 165h.01M172 149h.01M140 199h.01M142 165h.01M259 165h.01M181 131h.01M268 150h.01M208 285h.01M180 300h.01M258 97h.01M140 302h.01M297 268h.01M308 150h.01M267 318h.01M307 284h.01M139 65h.01M336 270h.01M348 251h.01M42 166h.01M112 352h.01M366 251h.01M200 29h.01M51 115h.01M52 284h.01M290 352h.01M32 284h.01M23 132h.01M378 134h.01M230 388h.01" stroke-width="6.5"/></svg>
+<svg class="why-dots why-dots--g3" viewBox="0 0 400 400" aria-hidden="true" focusable="false" data-why-o="-1 -1 .37 .47"><path d="M230 183h.01M72 218h.01M376 269h.01" stroke-width="6.5"/></svg>
+<svg class="why-dots why-dots--g4" viewBox="0 0 400 400" aria-hidden="true" focusable="false" data-why-o="-1 -1"><path d="M337 96h.01" stroke-width="6.5"/></svg>
+<!-- WHYFIELD:END lab -->
+      <div class="why-timer" data-a=".06 .12" aria-hidden="true">
+        <span class="why-timer__t"><i data-fill=".12 .5"></i></span>
+        <span class="why-timer__a">0 s</span><span class="why-timer__b">30 s</span>
+      </div>
+      <figcaption class="caption why-plate-cap" data-a=".06 .12"><span data-l="hu" lang="hu">Sematikus ábra: minden nagyságrend a&nbsp;maradék 90&nbsp;%-át viszi el.</span><span data-l="en" lang="en">Schematic: each order of magnitude removes 90% of what is left.</span></figcaption>
+    </figure>
+  </div>
+</section>
+<!-- WHY:END lab -->
 
 <!-- 7 · KEZELNI · hideg plazma – fejlesztés alatt ------------------------------------------- -->
 <section class="scene scene--treat t-black" id="kezelni" style="--len:240"
@@ -421,10 +621,8 @@
       </video>
     </figure>
     <div class="copy copy--charge scrim-top">
-      <p class="label" data-a=".02 .12"><span data-l="hu" lang="hu">Töltés</span><span data-l="en" lang="en">Charging</span></p>
       <h2 class="headline" data-rise=".04 .16"><span data-l="hu" lang="hu">Vezeték nélküli töltés.</span><span data-l="en" lang="en">Wireless charging.</span></h2>
       <p class="body" data-a=".12 .24"><span data-l="hu" lang="hu">A&nbsp;töltés a&nbsp;végsapkán át érkezik. A&nbsp;Dock mágnessel tartja, kábel nem kell. Útközben a&nbsp;Case tölti.</span><span data-l="en" lang="en">Charge comes in through the end cap. The Dock holds it with magnets; no cable needed. On the road, the Case charges it.</span></p>
-      <p class="caption" data-a=".2 .32"><span data-l="hu" lang="hu">Röntgennézet: a&nbsp;tekercstől az akkuig.</span><span data-l="en" lang="en">X-ray view: from the coil to the battery.</span></p>
     </div>
   </div>
 </section>
@@ -482,7 +680,6 @@
 <section class="scene scene--status t-light" id="allapot" style="--len:190" data-scene="status" data-nav="light">
   <div class="stage">
     <div class="copy copy--statement">
-      <p class="label" data-a=".0 .1"><span data-l="hu" lang="hu">A laborasztalon</span><span data-l="en" lang="en">On the lab bench</span></p>
       <p class="statement statement--quiet" data-light=".06 .66">
         <span data-l="hu" lang="hu">Laborlemezen, BSL‑1 törzseken mérjük. Emberen nem próbáljuk&nbsp;ki.</span>
         <span data-l="en" lang="en">Measured on lab plates, with BSL‑1 strains. Never tried on&nbsp;people.</span>
@@ -587,6 +784,15 @@
           <li>WO2025030124A1: Non-thermal plasma medical systems. <a href="https://patents.google.com/patent/WO2025030124A1/en" rel="noopener noreferrer">Google Patents</a></li>
           <li>Parker O-Ring Handbook (ORD 5700): <span data-l="hu" lang="hu">elasztomerek ózonállósága.</span><span data-l="en" lang="en">elastomer ozone resistance.</span> <a href="https://mfc.arizona.edu/sites/default/files/2022-02/parker_o-ring_handbook.pdf" rel="noopener noreferrer">PDF</a></li>
           <li>TI SNOA961A: Inductive Touch System Design Guide for HMI Button Applications. <a href="https://www.ti.com/lit/an/snoa961a/snoa961a.pdf" rel="noopener noreferrer">PDF</a></li>
+          <!-- WHY:BEGIN sources (a „Miért” jelenetek számai) -->
+          <li>Zhang Y. et al. (2020), Diabetes Care 43(5):964–974: <span data-l="hu" lang="hu">a diabéteszes alsóvégtagi szövődmények globális terhe (GBD 2016); 18,6 millió ember diabéteszes lábfekéllyel.</span><span data-l="en" lang="en">global burden of diabetes-related lower-extremity complications (GBD 2016); 18.6 million people with a diabetic foot ulcer.</span> <a href="https://doi.org/10.2337/dc19-1614" rel="noopener noreferrer">DOI</a></li>
+          <li>Armstrong D. G. et al. (2020), J Foot Ankle Res 13:16: <span data-l="hu" lang="hu">ötéves halálozás, összesített átlag: diabéteszes lábfekély 30,5 %, összes daganat 31,0 %.</span><span data-l="en" lang="en">pooled five-year mortality: diabetic foot ulcer 30.5%, all cancers 31.0%.</span> <a href="https://doi.org/10.1186/s13047-020-00383-2" rel="noopener noreferrer">DOI</a></li>
+          <li>Kolossváry E. et al. (2022), Vasa 51(3):158–166: <span data-l="hu" lang="hu">11 649 alsóvégtagi major amputáció Magyarországon, 2017–2019 (minden okból).</span><span data-l="en" lang="en">11,649 lower-limb major amputations in Hungary, 2017–2019 (all causes).</span> <a href="https://doi.org/10.1024/0301-1526/a000995" rel="noopener noreferrer">DOI</a></li>
+          <li>Le L. et al. (2021), Adv Wound Care 10(3):123–136 (FLAAG, 350 <span data-l="hu" lang="hu">seb, 14 amerikai sebközpont): 287 sebben 10⁴ CFU/g feletti terhelés; a klinikai jelek érzékenysége 15,3 %, fluoreszcens képpel 61,0 %. A vizsgálatot a képalkotó gyártója finanszírozta.</span><span data-l="en" lang="en">wounds, 14 US wound centres): 287 wounds above 10⁴ CFU/g; sensitivity of clinical signs 15.3%, with fluorescence imaging 61.0%. The study was funded by the imaging device’s maker.</span> <a href="https://doi.org/10.1089/wound.2020.1272" rel="noopener noreferrer">DOI</a></li>
+          <li>Klämpfl T. G. et al. (2012), Appl Environ Microbiol 78(15):5077–5082: <span data-l="hu" lang="hu">szobalevegős felületi mikrokisülés, 30 s után 4–6 log₁₀ CFU csökkenés agarlemezen (in vitro).</span><span data-l="en" lang="en">room-air surface micro-discharge plasma, 4–6 log₁₀ CFU reduction on agar plates after 30 s (in vitro).</span> <a href="https://doi.org/10.1128/AEM.00583-12" rel="noopener noreferrer">DOI</a></li>
+          <li>Duda M. et al. (2025), Int J Low Extrem Wounds: <span data-l="hu" lang="hu">metaanalízis, 3 RCT, 107 beteg; korábbi sebkisebbedés, de tartós különbség a baktériumterhelésben nem.</span><span data-l="en" lang="en">meta-analysis, 3 RCTs, 107 patients; earlier wound-size reduction, but no sustained difference in bacterial load.</span> <a href="https://doi.org/10.1177/15347346251395904" rel="noopener noreferrer">DOI</a></li>
+          <li>Chen P. et al. (2024), IWGDF 2023 <span data-l="hu" lang="hu">sebgyógyulási irányelv, 14. ajánlás: hideg plazmát diabéteszes lábfekély gyógyítására ne használjanak (erős ajánlás, alacsony bizonyosság).</span><span data-l="en" lang="en">wound-healing guideline, recommendation 14: do not use cold plasma to heal diabetic foot ulcers (strong recommendation, low certainty).</span> <a href="https://doi.org/10.1002/dmrr.3644" rel="noopener noreferrer">DOI</a></li>
+          <!-- WHY:END sources -->
         </ol>
       </div>
     </details>
@@ -601,8 +807,9 @@
 </footer>
 
 <script src="/js/placeholder.js?v=20261103b" defer></script>
-<script src="/js/seq-engine.js?v=202611061939" defer></script>
-<script src="/js/page.js?v=20261128a" defer></script>
+<script src="/js/seq-engine.js?v=202612032111" defer></script>
+<script src="/js/page.js?v=20261203b" defer></script>
+<script src="/js/why.js?v=20261203b" defer></script><!-- WHY: script -->
 <script src="/js/newsletter.js?v=20261103nl" defer></script>
 </body>
 </html>

@@ -28,14 +28,20 @@
    Gördülékenység (v5, 2026-11-06 – iOS / gyenge eszközök, „lite” mód: <html class="lite">, a fejléc állítja be):
    - a „@” a címben %40-ként megy: különben az éles szerver minden @m-kockát 307-tel irányít át (+1 körút kockánként);
    - dekódolás háttérszálon (Worker), ha lehet: a főszál nem akad meg; hiba esetén a régi főszálas út fut;
-   - lite módban a vászon nem nagyobb a kocka felbontásánál (a nagyítást a GPU végzi), és nincs drága simítás;
-   - runtime lefelé léptetés: PhaneraSeq.degrade() minden 2. kockára vált, ha a page.js mérése szerint akad az oldal. */
+   - a vászon felbontása és a rajzolás minősége nem függ a lite módtól.
+
+   v6 (2026-12-03 – lag minőségvesztés nélkül): két dekódoló Worker; a letöltés (P.net párhuzamos kérés, fontossági
+   sorrendben) elválik a dekódolástól – dekódoló szálat csak a már letöltött kocka kap. A kirajzolt kép változatlan.
+
+   v7 (2026-12-03 – hero-nyitány): opts.introFrames = N → az első N kocka sorban, minden más előtt töltődik
+   (seq.introOn / seq.introPos, a page.js Intro állítja); a lejátszott és a kimaradt nyitány kockái felszabadulnak.
+   Player.strict: a kért kocka helyett soha nem rajzol szomszédot (a nyitány alatt). */
 (function () {
   'use strict';
 
   var ROOT = '/seq/';
   // Képkocka-verzió: újrarenderelés után emeld meg, különben a böngésző a régi kockákat adja a gyorsítótárból.
-  var FRAME_REV = '202611061939';
+  var FRAME_REV = '202612032111';
   var MB = 1048576;
   var DEFAULT_COUNT = 120;
 
@@ -80,18 +86,17 @@
     return TIERS[k];
   })();
   var P = {
-    //        keret (dekódolt bájt)                           DPR   vászon max px  párh.  ritkítás  langyos (vh)  tömörített gyorsítótár
-    desktop: { budget: (DM && DM <= 4 ? 480 : 900) * MB,       dpr: 2,   maxPx: 4.2e6, par: 6, sub: 1, warm: 3,   blobCap: 40 * MB, rq: 'high' },
-    mobile:  { budget: (DM && DM <= 3 ? 120 : 170) * MB,       dpr: 2,   maxPx: 2.4e6, par: 3, sub: 1, warm: 2.5, blobCap: 24 * MB, rq: 'medium' },
-    webview: { budget: 80 * MB,                                dpr: 1.5, maxPx: 1.2e6, par: 2, sub: 2, warm: 1.5, blobCap: 12 * MB, rq: 'medium' },
-    still:   { budget: 40 * MB,                                dpr: 1.5, maxPx: 1.2e6, par: 2, sub: 1, warm: 1.5, blobCap: 2 * MB,  rq: 'medium', still: true }
+    //        keret (dekódolt bájt)                           DPR   vászon max px  párh.  ritkítás  langyos (vh)  tömörített gyorsítótár        dekódoló szálak, párhuzamos letöltés
+    desktop: { budget: (DM && DM <= 4 ? 480 : 900) * MB,       dpr: 2,   maxPx: 4.2e6, par: 6, sub: 1, warm: 3,   blobCap: 40 * MB, rq: 'high',   workers: 2, net: 12 },
+    mobile:  { budget: (DM && DM <= 3 ? 120 : 170) * MB,       dpr: 2,   maxPx: 2.4e6, par: 6, sub: 1, warm: 2.5, blobCap: 24 * MB, rq: 'medium', workers: 2, net: 12 },
+    webview: { budget: 80 * MB,                                dpr: 1.5, maxPx: 1.2e6, par: 2, sub: 2, warm: 1.5, blobCap: 12 * MB, rq: 'medium', workers: 1, net: 3 },
+    still:   { budget: 40 * MB,                                dpr: 1.5, maxPx: 1.2e6, par: 2, sub: 1, warm: 1.5, blobCap: 2 * MB,  rq: 'medium', workers: 1, net: 2, still: true }
   }[TIER];
 
   var HAS_CIB = typeof window.createImageBitmap === 'function';
   var FETCH_OK = typeof window.fetch === 'function' && typeof window.Blob === 'function';
   var cibFails = 0, fetchFails = 0;
   var GIF1 = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
-  var LITE = document.documentElement.classList.contains('lite');
 
   /* első kocka, utolsó, aztán felező lépésközök: 64, 32, 16, 8, 4, 2, 1 */
   function keyOrder(count, first) {
@@ -148,6 +153,15 @@
     this.still = !!(P.still || opts.staticOnly);
     this.sub = this.still ? 1 : P.sub;
     this.order = this.procedural ? [] : keyOrder(n, opts.firstIndex || 0);
+    // v7: időzített nyitány (page.js Intro, data-intro="N mp"): az első N kocka sorban, mindennél előbb jön;
+    // lejátszás közben a lejátszófej (introPos) előtti kockák kellenek, utána (vagy ha kimarad) egyik sem.
+    this.introN = this.procedural || this.still ? 0 : Math.min(n, opts.introFrames | 0);
+    this.introOn = this.introN > 0; this.introPos = 0;
+    if (this.introN) {
+      var io = [], seenI = {};
+      for (var q = 0; q < this.introN; q++) { io.push(q); seenI[q] = 1; }
+      this.order = io.concat(this.order.filter(function (x) { return !seenI[x]; }));
+    }
     this.pf = 0;                           // tétlen előtöltés mutatója az order-ben
     // nézet-állapot (a page.js állítja): előjeles távolság képernyőben (+ lent, − fent), látható-e, görgetési irány
     this.dist = 1e9; this.visible = false; this.scrollDir = 1;
@@ -203,6 +217,8 @@
   Sequence.prototype.score = function (i) {
     if (this.mode === 0 || !this.allowed(i)) return Infinity;
     if (this.still) return this.mode === 2 ? 0 : 1 + Math.abs(this.dist);
+    // v7: a nyitány kockái (az utolsó, ahonnan a görgetés folytatja, rendes kocka): sorban, minden más előtt
+    if (i < this.introN - 1) return this.introOn && i >= this.introPos ? (i - this.introPos) * .02 : Infinity;
     var n = this.count, c, base, dir, lim;
     if (this.mode === 2) {
       c = this.cur >= 0 ? this.cur : (this.dist < 0 ? n - 1 : 0);
@@ -231,6 +247,7 @@
   /* ------------------------------------------------ tömörített gyorsítótár */
   var Blobs = {
     bytes: 0,
+    full: function () { return this.bytes > P.blobCap * .85; },
     put: function (s, i, b) {
       if (!b || s.blobs[i]) return;
       var size = b.size || 0;
@@ -288,18 +305,26 @@
   }
   /* dekódolás háttérszálon: a Safari a createImageBitmap-et a főszálon futtatja, görgetés közben ez akadásként látszik.
      Bármilyen hiba (nincs Worker, nem válaszol, nem megy benne a dekódolás) esetén marad a főszálas út. */
+  /* v6 (2026-12-03): több dekódoló szál (a Safari egy Workerben sorban dekódol, ~2,5× lassabban, mint a Chrome;
+     két szállal kétszer annyi kocka készül el másodpercenként – a kép bájtra ugyanaz). A feladat a legkevésbé terhelt szálra megy. */
   var DW = {
-    w: null, seq: 0, wait: {}, off: false, fails: 0,
+    ws: [], seq: 0, wait: {}, off: false, fails: 0, url: null,
     start: function () {
-      if (this.off || this.w) return !!this.w;
+      if (this.off) return false;
+      if (this.ws.length) return true;
       try {
         var src = 'onmessage=function(e){var d=e.data;(d.r?createImageBitmap(d.b,d.r):createImageBitmap(d.b)).then(function(m){postMessage({i:d.i,m:m},[m])},function(){postMessage({i:d.i})})}';
-        this.w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
-        var self = this;
-        this.w.onmessage = function (e) { self.reply(e.data.i, e.data.m); };
-        this.w.onerror = function () { self.kill(); };
-      } catch (e) { this.off = true; this.w = null; }
-      return !!this.w;
+        this.url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+        for (var k = 0; k < Math.max(1, P.workers || 1); k++) this.spawn();
+      } catch (e) { this.kill(); }
+      return this.ws.length > 0;
+    },
+    spawn: function () {
+      var self = this, w = new Worker(this.url);
+      w.busy = 0;
+      w.onmessage = function (e) { w.busy = Math.max(0, w.busy - 1); self.reply(e.data.i, e.data.m); };
+      w.onerror = function () { self.kill(); };
+      this.ws.push(w);
     },
     reply: function (i, m) {
       var o = this.wait[i]; if (!o) { dispose(m); return; }
@@ -309,17 +334,18 @@
     },
     kill: function () {
       this.off = true;
-      try { if (this.w) this.w.terminate(); } catch (e) {}
-      this.w = null;
+      for (var k = 0; k < this.ws.length; k++) { try { this.ws[k].terminate(); } catch (e) {} }
+      this.ws = [];
       var w = this.wait; this.wait = {};
-      for (var k in w) { clearTimeout(w[k].t); w[k].res(null); }
+      for (var j in w) { clearTimeout(w[j].t); w[j].res(null); }
     },
     decode: function (blob, r) {
       var self = this;
       return new Promise(function (res) {
-        var i = ++self.seq;
+        var i = ++self.seq, w = self.ws[0];
+        for (var k = 1; k < self.ws.length; k++) if (self.ws[k].busy < w.busy) w = self.ws[k];
         self.wait[i] = { res: res, t: setTimeout(function () { self.kill(); }, 5000) };
-        try { self.w.postMessage(r ? { i: i, b: blob, r: r } : { i: i, b: blob }); } catch (e) { self.kill(); }
+        try { w.busy++; w.postMessage(r ? { i: i, b: blob, r: r } : { i: i, b: blob }); } catch (e) { self.kill(); }
       });
     }
   };
@@ -384,27 +410,31 @@
         s = seqs[k]; s.updateK();
         if (s.loaded) for (i = 0; i < s.count; i++) if (s.state[i] === 2 && s.score(i) === Infinity) this.evict(s, i);
       }
-      if (this.active >= P.par) return;                         // nincs szabad szál: fölösleges a jelöltek rendezése
       // 2) jelöltek fontossági sorrendben
       var cand = [];
       for (k = 0; k < seqs.length; k++) {
         s = seqs[k]; if (s.mode === 0 || s.procedural) continue;
         for (i = 0; i < s.count; i++) if (s.state[i] === 0) { var sc = s.score(i); if (sc < Infinity) cand.push([sc, k, i]); }
       }
-      if (!cand.length) { this.idle(); return; }
       cand.sort(function (a, b) { return a[0] - b[0]; });
-      var victims = null, vp = 0;
-      for (var c = 0; c < cand.length && this.active < P.par; c++) {
+      // 3) v6: dekódoló szálat csak az a kocka kap, amelynek a tömörített bájtjai már itt vannak – a hálózatra várás
+      //    nem foglal szálat. A többit (fontossági sorrendben) a letöltő hozza, párhuzamosan (P.net).
+      var victims = null, vp = 0, full = false, fq = [], direct = !FETCH_OK || Blobs.full();
+      for (var c = 0; c < cand.length; c++) {
         s = seqs[cand[c][1]]; i = cand[c][2];
+        if (!direct && !s.blobs[i]) { if (!s.pending[i] && fq.length < 4 * P.net) fq.push([s, i]); continue; }
+        if (full || this.active >= P.par) { if (fq.length >= 4 * P.net) break; continue; }
         var cost = s.estCost();
         while (this.used + this.reserved + cost > this.budget) {
           if (!victims) victims = this.loadedList();
           var v = victims[vp];
-          if (!v || v[0] <= cand[c][0] + 1) return;             // a keret tele van fontosabb kockákkal
+          if (!v || v[0] <= cand[c][0] + 1) { full = true; break; }   // a keret tele van fontosabb kockákkal
           vp++; this.evict(seqs[v[1]], v[2]);
         }
-        this.load(s, i, cost);
+        if (!full) this.load(s, i, cost);
       }
+      this.fq = fq;
+      this.fill();
     },
     load: function (s, i, est) {
       var self = this, settled = false;
@@ -425,32 +455,55 @@
         if (s.state[i] === 1) s.state[i] = 3;
       }).then(function () { self.pump(); }, function () { self.pump(); });
     },
-    /* tétlen idő: a közeli képsorok tömörített kockáinak előtöltése (dekódolás nélkül) */
-    idle: function () {
-      if (!FETCH_OK || this.suspended || this.net >= 2 || this.active > 0) return;
-      if (Blobs.bytes > P.blobCap * .85) return;
+    /* letöltő (v6): P.net párhuzamos kérés (HTTP/2-n egy kapcsolat). Előbb a dekódolásra váró fontos kockák (fq),
+       aztán a közeli képsorok durva→finom sorrendben (első, utolsó, minden 64., 32., …), a görgetés irányában előbb. */
+    fq: [], pq: 0,
+    fill: function () {
+      if (!FETCH_OK || this.suspended) return;
+      while (this.net < P.net) {
+        var t = this.nextFetch(); if (!t) return;
+        this.fetch(t[0], t[1]);
+      }
+    },
+    nextFetch: function () {
+      while (this.fq.length) {
+        var t = this.fq.shift(), s = t[0], i = t[1];
+        if (!s.blobs[i] && !s.pending[i] && s.state[i] === 0) return t;
+      }
+      if (Blobs.full()) return null;
       var best = null, bi = -1, bd = Infinity;
       for (var k = 0; k < this.seqs.length; k++) {
-        var s = this.seqs[k];
-        if (s.procedural) continue;
-        var ad = Math.abs(s.dist);
-        if (ad > P.warm * 3 || ad >= bd) continue;
-        while (s.pf < s.order.length) {
-          var j = s.order[s.pf];
-          if (!s.blobs[j] && !s.pending[j] && s.allowed(j)) break;
-          s.pf++;
+        var s2 = this.seqs[k];
+        if (s2.procedural) continue;
+        var ad = Math.abs(s2.dist);
+        if (ad > P.warm * 3) continue;
+        if (s2.dist * s2.scrollDir < 0) ad *= 1.5;               // a görgetés irányával szemben lévő képsor később jön
+        if (ad >= bd) continue;
+        while (s2.pf < s2.order.length) {
+          var j = s2.order[s2.pf];
+          if (!s2.blobs[j] && !s2.pending[j] && s2.allowed(j) && (s2.introOn || j >= s2.introN - 1)) break;
+          s2.pf++;
         }
-        if (s.pf < s.order.length) { best = s; bi = s.order[s.pf]; bd = ad; }
+        if (s2.pf < s2.order.length) { best = s2; bi = s2.order[s2.pf]; bd = ad; }
       }
-      if (!best) return;
-      var self = this; this.net++; best.pf++;
-      getBlob(best, bi).then(null, function () {}).then(function () {
+      if (!best) return null;
+      best.pf++;
+      return [best, bi];
+    },
+    fetch: function (s, i) {
+      var self = this; this.net++;
+      getBlob(s, i).then(null, function (e) { if (e && e.http && s.state[i] === 0) s.state[i] = 3; }).then(function () {
         self.net--;
-        later(function () { self.pump(); });
+        // ha a most érkezett kocka dekódolásra vár és van szabad szál: rendezés (összevonva); különben jöhet a következő letöltés
+        if (s.mode > 0 && s.state[i] === 0 && self.active < P.par) self.soon(); else self.fill();
       });
+    },
+    soon: function () {
+      var self = this;
+      if (this.pq) return;
+      this.pq = setTimeout(function () { self.pq = 0; self.pump(); }, 0);
     }
   };
-  var later = window.requestIdleCallback ? function (f) { window.requestIdleCallback(f, { timeout: 300 }); } : function (f) { setTimeout(f, 40); };
 
   /* háttérbe kerülve (appváltás, Messenger/LinkedIn) minden dekódolt kockát elengedünk;
      a page.js rAF-hurka (csak látható oldalon fut) újra feloldja, ha a visibilityState téves lenne */
@@ -592,11 +645,6 @@
       var dpr = Math.min(window.devicePixelRatio || 1, P.dpr);
       var px = r.width * r.height * dpr * dpr;
       if (px > P.maxPx) dpr *= Math.sqrt(P.maxPx / px);   // a háttértár pixelszámra is korlátos
-      // lite: a vászon nem nagyobb a kocka felbontásánál – a nagyítást a GPU végzi (fele annyi pixel, 1:1 rajzolás)
-      if (LITE && !this.seq.procedural) {
-        var cssW = this.fit(r.width, r.height).dw;
-        if (cssW > 0) dpr = Math.min(dpr, this.seq.fw / cssW);
-      }
       this.dpr = dpr;
       this.tw = Math.max(1, Math.round(r.width * dpr)); this.th = Math.max(1, Math.round(r.height * dpr));
       if (!this.parked && (this.tw !== this.cw || this.th !== this.ch)) {
@@ -635,6 +683,8 @@
     idx = s.canon(idx);
     if (idx !== s.cur) { var big = Math.abs(idx - s.cur) >= Math.max(2, s.sub * 2); s.cur = idx; if (big) Loader.pump(); }
     this.want = idx;
+    // v7: szigorú mód (a nyitány alatt): csak a kért kocka rajzolható, „legközelebbi” helyettes soha – addig a régi marad
+    if (this.strict && s.state[idx] !== 2) return;
     var j = s.nearest(idx);
     if (j < 0) { // még semmi nincs betöltve: üres háttér
       if (this.dirty) { this.ctx.fillStyle = 'rgb(' + this.bg.join(',') + ')'; this.ctx.fillRect(0, 0, this.cw, this.ch); this.dirty = false; }
@@ -648,7 +698,7 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (rr.dx > 0 || rr.dy > 0) { ctx.fillStyle = 'rgb(' + this.bg.join(',') + ')'; ctx.fillRect(0, 0, this.cw, this.ch); }
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = LITE ? 'low' : 'high';
+    ctx.imageSmoothingQuality = 'high';
     try { ctx.drawImage(img, rr.dx, rr.dy, rr.dw, rr.dh); }
     catch (e) { Loader.evict(s, j); this.dirty = true; return; }   // pl. közben lezárt bitmap: a következő képkockán újra
     featherEdges(ctx, rr, this.cw, this.ch, this.bg, this.feather);
@@ -686,15 +736,7 @@
     return { tier: TIER, budgetMB: Math.round(P.budget / MB), frames: frames, bytes: Loader.used, peakMB: Math.round(Loader.peak / MB),
              reservedMB: Math.round(Loader.reserved / MB), blobMB: +(Blobs.bytes / MB).toFixed(1), started: Loader.started,
              evicted: Loader.evicted, perSeq: perSeq, cib: HAS_CIB, fetch: FETCH_OK, crashes: CRASHES, inapp: INAPP, dm: DM,
-             lite: LITE, worker: !!DW.w, sub: Loader.seqs.length ? Loader.seqs[0].sub : 1 };
-  }
-
-  /* a page.js hívja, ha mérés szerint akad az oldal: 1. szint – lite vászon, 2. szint – minden 2. kocka */
-  function setLite() { LITE = true; }
-  function degrade() {
-    P.sub = Math.max(P.sub, 2);
-    Loader.seqs.forEach(function (s) { if (!s.still) s.sub = Math.max(s.sub, 2); });
-    Loader.pump();
+             lite: document.documentElement.classList.contains('lite'), worker: DW.ws.length, sub: Loader.seqs.length ? Loader.seqs[0].sub : 1 };
   }
 
   window.PhaneraSeq = {
@@ -707,8 +749,6 @@
     Player: Player,
     Loader: Loader,
     keyOrder: keyOrder,
-    setLite: setLite,
-    degrade: degrade,
     stats: stats
   };
 })();
