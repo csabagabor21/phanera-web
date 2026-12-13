@@ -2,16 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://phanera.org/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <xhtml:link rel="alternate" hreflang="hu" href="https://phanera.org/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://phanera.org/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://phanera.org/"/>
   </url>
   <url>
     <loc>https://phanera.org/en/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <xhtml:link rel="alternate" hreflang="hu" href="https://phanera.org/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://phanera.org/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://phanera.org/"/>
+  </url>
+  <url>
+    <loc>https://phanera.org/gyik/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://phanera.org/gyik/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phanera.org/en/faq/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phanera.org/gyik/"/>
+  </url>
+  <url>
+    <loc>https://phanera.org/en/faq/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="hu" href="https://phanera.org/gyik/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://phanera.org/en/faq/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phanera.org/gyik/"/>
   </url>
 </urlset>

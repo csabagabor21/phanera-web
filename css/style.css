@@ -974,3 +974,24 @@ html.rm .why-units, html.nojs .why-units { position: relative; inset: auto; tran
 html.rm .why-dots--g1, html.rm .why-dots--g2, html.rm .why-dots--g3,
 html.nojs .why-dots--g1, html.nojs .why-dots--g2, html.nojs .why-dots--g3 { opacity: .14; }
 /* WHY:END */
+
+/* ------------------------------------------------- lábléc-link és GYIK / FAQ oldal (/gyik/, /en/faq/) */
+.foot__link { color: var(--ink); text-underline-offset: 2px; text-decoration-color: rgba(0,0,0,.25); }
+.lang a {
+  font-size: 12px; font-weight: 600; letter-spacing: .04em; color: inherit; text-decoration: none;
+  padding: 6px 7px; opacity: .42; transition: opacity .3s;
+}
+.lang a:hover { opacity: .8; }
+.lang a[aria-current="page"] { opacity: 1; }
+.faq { padding: calc(var(--nav-h) + clamp(48px, 10vh, 120px)) var(--gutter) clamp(72px, 12vh, 140px); }
+.faq__wrap { max-width: 820px; margin: 0 auto; }
+.faq__h1 { margin-bottom: clamp(36px, 6vh, 72px); }
+.faq__item { padding: 28px 0 34px; border-top: 1px solid var(--ph-alu-200); scroll-margin-top: calc(var(--nav-h) + 16px); }
+.faq__q { font-size: clamp(22px, 2.1vw, 30px); line-height: 1.18; letter-spacing: -.022em; font-weight: 600; text-wrap: balance; }
+.faq__a { margin-top: 14px; display: grid; gap: 12px; max-width: 36em; font-size: var(--fs-body); line-height: 1.45; letter-spacing: -.012em; color: var(--ink-2); text-wrap: pretty; }
+.faq__a a { color: var(--ink); text-underline-offset: 2px; text-decoration-color: rgba(0,0,0,.25); }
+@media (max-width: 820px) {
+  .page-faq .nav__links { display: none; }
+  .page-faq .lang { margin-left: auto; }
+  .faq__item { padding: 22px 0 26px; }
+}

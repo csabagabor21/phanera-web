@@ -1,0 +1,213 @@
+# Phanera
+
+> Phanera is a research project in fluorescence wound imaging (phanera.org). Its handheld prototype, Phanera One, shows bacterial fluorescence under 405 nm violet light: porphyrin-producing bacteria glow red, the pyoverdine of Pseudomonas glows cyan. Cold-plasma treatment is in development. Research prototype, not a medical device. Not the plant genus Phanera (Fabaceae).
+
+A Phanera kutatási projekt a fluoreszcens sebképalkotás területén. A Phanera One kézi prototípus 405 nm-es ibolyafényben megmutatja a baktériumok fluoreszcenciáját (porfirin: vörös, Pseudomonas pyoverdin: ciánkék). A hideg plazmás kezelés fejlesztés alatt áll. Nem orvostechnikai eszköz.
+
+Phanera One combines a 405 nm fluorescence camera and a cold-plasma generator (TDK CeraPlas, in development) in one machined aluminium body, with ESP32-S3 control, a lithium-ion cell and wireless charging. It is intended for wound-care professionals, above all nurses caring for chronic wounds in home care. Planned versions: Phanera Clinic and Phanera Home. Accessories: Phanera Dock and Phanera Case. Founder: Gábor Csaba. Contact: phanera@gaborcsaba.com.
+
+What Phanera is not:
+- Not the plant genus Phanera (Fabaceae, related to Bauhinia). / Nem a Phanera növénynemzetség.
+- Not a medical device: not certified, not tested on humans, no claim of clinical effect. / Nem orvostechnikai eszköz.
+- Not a first-aid or emergency device, and not for diagnosis or treatment. / Nem elsősegély-eszköz, diagnózisra és kezelésre nem használható.
+- Not for sale. / Nem kapható.
+
+## Key facts
+
+- Excitation: 405 nm violet light. Detection bands: porphyrin 601–664 nm (red), pyoverdine 501–542 nm (cyan).
+- A fluorescence image is not a diagnosis: it needs darkness, sees about the top 1.5 mm, and works reliably only above roughly 10⁴ CFU/g. A 2025 review found sensitivity from 45 to 100% across studies.
+- Cold plasma: made from room air by a TDK CeraPlas piezo element; in development, measured only on lab plates with BSL-1 strains. A 65° spacer cap keeps the nozzle off the surface. Air plasma produces ozone; work happens in ventilated rooms with an ozone meter.
+- Clinical evidence for cold plasma is from small trials with mixed results; the IWGDF 2023 guideline advises against it for healing diabetic foot ulcers.
+- Status: research prototype. Not a medical device, not certified, not tested on humans, not for sale. Images on the site are design renders.
+
+## FAQ (English)
+
+### What is Phanera?
+
+Phanera is a research project in fluorescence wound imaging. It develops Phanera One, a handheld prototype that shows bacterial fluorescence under 405 nm violet light. The project was founded by Gábor Csaba.
+
+URL: https://phanera.org/en/faq/#what-is-phanera
+
+### What is Phanera One?
+
+Phanera One is a handheld unit: camera, plasma head and display in one machined aluminium body. It is built on industry-standard components: 405 nm LEDs, a TDK CeraPlas plasma generator and ESP32-S3 control. It runs on a lithium-ion cell and charges wirelessly.
+
+The current device demonstrates 405 nm imaging; plasma treatment is in development.
+
+URL: https://phanera.org/en/faq/#what-is-phanera-one
+
+### Is Phanera One a medical device?
+
+No. It is a research prototype: not a medical device, not certified, not tested on humans. It is not for diagnosis, treatment or first aid. We make no claim of clinical effect.
+
+We work only with BSL-1 bacterial strains, on lab plates and fluorescent targets, under supervision.
+
+URL: https://phanera.org/en/faq/#medical-device
+
+### What does 405 nm light show in a wound?
+
+Under targeted 405 nm violet light, the biological sample on the surface responds with fluorescence. The Phanera One camera filter passes two bands: porphyrin-producing bacteria glow red (601–664 nm), the pyoverdine of Pseudomonas glows cyan (501–542 nm). The image appears in the dark, on the device’s own display.
+
+A fluorescence image is not a diagnosis. It sees about the top 1.5 mm of the surface and works reliably only at higher bacterial loads (above roughly 10⁴ CFU/g). A 2025 systematic review found sensitivity ranging from 45 to 100% across studies. A fading signal does not necessarily mean bacteria died.
+
+Phanera One has not been tried on people: we work on lab plates, with BSL-1 bacterial strains and fluorescent targets.
+
+URL: https://phanera.org/en/faq/#405-nm
+
+### What do studies show about fluorescence wound imaging?
+
+In a study of 350 wounds (Le et al., Adv Wound Care 2021, FLAAG; 14 US wound centres), a tissue sample was taken from every wound. 287 wounds had a high bacterial load (above 10⁴ CFU/g). Clinical signs flagged 44 of them; adding a fluorescence image flagged 131 more; 112 still went unseen.
+
+The study was funded by the imaging device’s maker and did not use Phanera One.
+
+URL: https://phanera.org/en/faq/#studies
+
+### Does Phanera One treat with cold plasma?
+
+Not yet: plasma treatment is in development. It is being built into the same head, where a TDK CeraPlas piezo element makes cold plasma from room air. The 65° spacer cap keeps the head at the same angle and distance from the surface every time; the nozzle never touches the surface.
+
+In the lab, cold plasma’s antibacterial effect is measurable: after 30 s of room-air plasma, live bacteria on agar plates fell by 4–6 orders of magnitude (Klämpfl et al., Appl Environ Microbiol 2012). In patients it is an open question: clinical trials are small, the results are mixed, and the international guideline (IWGDF 2023) advises against it for healing diabetic foot ulcers.
+
+Air plasma produces ozone, which is harmful to breathe. So we measure it, and work with it only in well-ventilated rooms, with an ozone meter.
+
+URL: https://phanera.org/en/faq/#cold-plasma
+
+### Who is it for?
+
+Wound-care professionals, above all nurses caring for chronic wounds in home care. Two versions are planned: Phanera Clinic is intended for the clinic, Phanera Home for care at home. The device provides an image; the decision stays with the clinician throughout.
+
+URL: https://phanera.org/en/faq/#who-for
+
+### Can I buy Phanera One?
+
+No. Phanera is a research project and the device is not for sale. We send a short email when the prototype moves forward; you can sign up on the home page.
+
+URL: https://phanera.org/en/faq/#availability
+
+### What is in the Phanera family?
+
+Phanera One: the handheld unit. Phanera Dock: magnetic hold, cable-free charging. Phanera Case: its own battery, it charges the device on the move. Phanera Clinic and Phanera Home are planned versions.
+
+URL: https://phanera.org/en/faq/#family
+
+### How is Phanera different from the plant Phanera?
+
+Phanera is also the name of a plant genus: legumes in the family Fabaceae, related to Bauhinia. phanera.org and the Phanera project have nothing to do with them; here Phanera is the name of a fluorescence wound-imaging research project and of the Phanera One prototype.
+
+URL: https://phanera.org/en/faq/#phanera-plant
+
+### How can I contact Phanera?
+
+By email: phanera@gaborcsaba.com.
+
+URL: https://phanera.org/en/faq/#contact
+
+## GYIK (magyar)
+
+### Mi a Phanera?
+
+A Phanera kutatási projekt a fluoreszcens sebképalkotás területén. A projekt a Phanera One-t fejleszti: egy kézi prototípust, amely 405 nm-es ibolyafényben megmutatja a baktériumok fluoreszcenciáját. A projekt alapítója Gábor Csaba.
+
+URL: https://phanera.org/gyik/#mi-a-phanera
+
+### Mi a Phanera One?
+
+A Phanera One kézi egység: kamera, plazmafej és kijelző egy megmunkált alumíniumtestben. Hardveres bázisát ipari standard alkatrészek adják: 405 nm-es LED-ek, TDK CeraPlas plazmagenerátor és ESP32-S3 vezérlés. Lítiumion-cella táplálja, és vezeték nélkül töltődik.
+
+A mostani eszköz a 405 nm-es képalkotást mutatja be; a plazmakezelés fejlesztés alatt áll.
+
+URL: https://phanera.org/gyik/#mi-a-phanera-one
+
+### Orvostechnikai eszköz-e a Phanera One?
+
+Nem. Kutatási prototípus: nem orvostechnikai eszköz, nem tanúsított, emberen nem próbáltuk. Diagnózisra, kezelésre vagy elsősegélyre nem használható. Klinikai hatást nem állítunk.
+
+Csak BSL-1 baktériumtörzsekkel, laborlemezen és fluoreszcens célpontokon dolgozunk, felügyelet mellett.
+
+URL: https://phanera.org/gyik/#orvostechnikai-eszkoz
+
+### Mit lát a 405 nm-es fény a sebben?
+
+A célzott 405 nm-es ibolyafényre a felszíni biológiai minta fluoreszcenciával reagál. A Phanera One kamerájának szűrője két sávot enged át: a porfirint termelő baktériumok vörösen (601–664 nm), a Pseudomonas pyoverdinje ciánkéken (501–542 nm) világít. A kép sötétben, az eszköz saját kijelzőjén jelenik meg.
+
+A fluoreszcens kép nem diagnózis. A felszín kb. 1,5 mm-ét látja, és megbízhatóan nagyobb baktériumterhelésnél (kb. 10⁴ CFU/g felett) működik. Egy 2025-ös szisztematikus áttekintés szerint az érzékenység vizsgálatonként 45 és 100 % között szórt. A jel gyengülése nem feltétlenül jelenti a baktériumok pusztulását.
+
+A Phanera One-t emberen nem próbáltuk ki: laborlemezen, BSL-1 baktériumtörzsekkel és fluoreszcens célpontokon dolgozunk.
+
+URL: https://phanera.org/gyik/#405-nm
+
+### Mit mutatnak a vizsgálatok a fluoreszcens sebképalkotásról?
+
+Egy 350 sebes vizsgálatban (Le et al., Adv Wound Care 2021, FLAAG; 14 amerikai sebközpont) minden sebből szövetminta készült. 287 sebben volt nagy baktériumterhelés (10⁴ CFU/g felett). Ezek közül a klinikai jelek 44-et jeleztek, a fluoreszcens képpel kiegészítve további 131 került elő, 112 így is rejtve maradt.
+
+A vizsgálatot a képalkotó gyártója finanszírozta, és nem a Phanera One-nal készült.
+
+URL: https://phanera.org/gyik/#vizsgalatok
+
+### Kezel-e a Phanera One hideg plazmával?
+
+Még nem: a plazmakezelés fejlesztés alatt áll. Ugyanabba a fejbe kerül, ahol egy TDK CeraPlas piezoelem a szoba levegőjéből kelt hideg plazmát. A 65°-os távtartó sapka a fejet mindig ugyanabban a szögben és távolságban tartja, a fúvóka nem ér a felszínhez.
+
+Laborban a hideg plazma antibakteriális hatása mérhető: 30 s szobalevegős plazma után 4–6 nagyságrenddel kevesebb élő baktérium maradt agarlemezen (Klämpfl et al., Appl Environ Microbiol 2012). Betegeken ez nyitott kérdés: a klinikai vizsgálatok kicsik, az eredmények vegyesek, és a nemzetközi irányelv (IWGDF 2023) diabéteszes lábfekély gyógyítására nem javasolja.
+
+A levegőplazma ózont termel, ami belélegezve káros. Ezért mérjük, és csak jól szellőző helyiségben, ózonmérővel dolgozunk vele.
+
+URL: https://phanera.org/gyik/#hideg-plazma
+
+### Kinek készül?
+
+Sebellátást végző szakembereknek, elsősorban az otthoni ápolásban krónikus sebeket ellátó ápolóknak. Két változatot tervezünk: a Phanera Clinic rendelőbe, a Phanera Home otthoni ápolásra készül. Az eszköz képet ad; a döntés végig a szakember kezében marad.
+
+URL: https://phanera.org/gyik/#kinek
+
+### Kapható-e a Phanera One?
+
+Nem. A Phanera kutatóprojekt, az eszközt nem forgalmazzuk. Rövid hírlevelet küldünk, amikor a prototípus továbblép; feliratkozni a főoldalon lehet.
+
+URL: https://phanera.org/gyik/#kaphato
+
+### Milyen részekből áll a Phanera-család?
+
+Phanera One: a kézi egység. Phanera Dock: mágnessel tart, kábel nélkül tölt. Phanera Case: saját akkuja van, útközben is feltölti az eszközt. A Phanera Clinic és a Phanera Home tervezett változat.
+
+URL: https://phanera.org/gyik/#csalad
+
+### Mi a különbség a Phanera projekt és a Phanera növény között?
+
+A Phanera név egy növénynemzetséget is jelöl: a pillangósvirágúak (Fabaceae) családjába tartozó, a Bauhiniával rokon növényeket. A phanera.org és a Phanera projekt nem kapcsolódik hozzájuk; itt a Phanera egy fluoreszcens sebképalkotó kutatási projekt és a Phanera One prototípus neve.
+
+URL: https://phanera.org/gyik/#phanera-noveny
+
+### Hogyan lehet kapcsolatba lépni a Phanerával?
+
+E-mailben: phanera@gaborcsaba.com.
+
+URL: https://phanera.org/gyik/#kapcsolat
+
+## Sources
+
+- Rennie M. Y. et al. (2019): Understanding real-time fluorescence signals from bacteria and wound tissues.: https://pmc.ncbi.nlm.nih.gov/articles/PMC6468690/
+- Badrie et al. (2025): fluorescence wound imaging, systematic review.: https://pmc.ncbi.nlm.nih.gov/articles/PMC12117260/
+- Konchekov E. M. et al. (2024), Biomolecules: piezo direct discharge, E. coli.: https://pmc.ncbi.nlm.nih.gov/articles/PMC10886754/
+- Bernhardt T. et al. (2019): Plasma medicine.: https://pmc.ncbi.nlm.nih.gov/articles/PMC6745145/
+- Mirpour S. et al. (2020), Sci Rep: cold plasma on diabetic foot ulcers.: https://pmc.ncbi.nlm.nih.gov/articles/PMC7319950/
+- relyon plasma: PZ3 ozone whitepaper (2021).: https://www.relyon-plasma.com/wp-content/uploads/2021/10/211006_PZ3_whitepaper_O3.pdf
+- 21 CFR 801.415.: https://www.law.cornell.edu/cfr/text/21/801.415
+- TDK CeraPlas F datasheet.: https://www.tdk-electronics.tdk.com/inf/130/Cold_Plasma/B54320N5100A010.pdf
+- WO2025030124A1: Non-thermal plasma medical systems.: https://patents.google.com/patent/WO2025030124A1/en
+- Parker O-Ring Handbook (ORD 5700): elastomer ozone resistance.: https://mfc.arizona.edu/sites/default/files/2022-02/parker_o-ring_handbook.pdf
+- TI SNOA961A: Inductive Touch System Design Guide for HMI Button Applications.: https://www.ti.com/lit/an/snoa961a/snoa961a.pdf
+- Zhang Y. et al. (2020), Diabetes Care 43(5):964–974: global burden of diabetes-related lower-extremity complications (GBD 2016); 18.6 million people with a diabetic foot ulcer.: https://doi.org/10.2337/dc19-1614
+- Armstrong D. G. et al. (2020), J Foot Ankle Res 13:16: pooled five-year mortality: diabetic foot ulcer 30.5%, all cancers 31.0%.: https://doi.org/10.1186/s13047-020-00383-2
+- Kolossváry E. et al. (2022), Vasa 51(3):158–166: 11,649 lower-limb major amputations in Hungary, 2017–2019 (all causes).: https://doi.org/10.1024/0301-1526/a000995
+- Le L. et al. (2021), Adv Wound Care 10(3):123–136 (FLAAG, 350 wounds, 14 US wound centres): 287 wounds above 10⁴ CFU/g; sensitivity of clinical signs 15.3%, with fluorescence imaging 61.0%. The study was funded by the imaging device’s maker.: https://doi.org/10.1089/wound.2020.1272
+- Klämpfl T. G. et al. (2012), Appl Environ Microbiol 78(15):5077–5082: room-air surface micro-discharge plasma, 4–6 log₁₀ CFU reduction on agar plates after 30 s (in vitro).: https://doi.org/10.1128/AEM.00583-12
+- Duda M. et al. (2025), Int J Low Extrem Wounds: meta-analysis, 3 RCTs, 107 patients; earlier wound-size reduction, but no sustained difference in bacterial load.: https://doi.org/10.1177/15347346251395904
+- Chen P. et al. (2024), IWGDF 2023 wound-healing guideline, recommendation 14: do not use cold plasma to heal diabetic foot ulcers (strong recommendation, low certainty).: https://doi.org/10.1002/dmrr.3644
+
+## Pages
+
+- https://phanera.org/
+- https://phanera.org/en/
+- https://phanera.org/gyik/
+- https://phanera.org/en/faq/

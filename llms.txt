@@ -1,0 +1,24 @@
+# Phanera
+
+> Phanera is a research project in fluorescence wound imaging (phanera.org). Its handheld prototype, Phanera One, shows bacterial fluorescence under 405 nm violet light: porphyrin-producing bacteria glow red, the pyoverdine of Pseudomonas glows cyan. Cold-plasma treatment is in development. Research prototype, not a medical device. Not the plant genus Phanera (Fabaceae).
+
+A Phanera kutatási projekt a fluoreszcens sebképalkotás területén. A Phanera One kézi prototípus 405 nm-es ibolyafényben megmutatja a baktériumok fluoreszcenciáját (porfirin: vörös, Pseudomonas pyoverdin: ciánkék). A hideg plazmás kezelés fejlesztés alatt áll. Nem orvostechnikai eszköz.
+
+Phanera One combines a 405 nm fluorescence camera and a cold-plasma generator (TDK CeraPlas, in development) in one machined aluminium body, with ESP32-S3 control, a lithium-ion cell and wireless charging. It is intended for wound-care professionals, above all nurses caring for chronic wounds in home care. Planned versions: Phanera Clinic and Phanera Home. Accessories: Phanera Dock and Phanera Case. Founder: Gábor Csaba. Contact: phanera@gaborcsaba.com.
+
+What Phanera is not:
+- Not the plant genus Phanera (Fabaceae, related to Bauhinia). / Nem a Phanera növénynemzetség.
+- Not a medical device: not certified, not tested on humans, no claim of clinical effect. / Nem orvostechnikai eszköz.
+- Not a first-aid or emergency device, and not for diagnosis or treatment. / Nem elsősegély-eszköz, diagnózisra és kezelésre nem használható.
+- Not for sale. / Nem kapható.
+
+## Pages
+
+- [Phanera (magyar)](https://phanera.org/): Főoldal: Phanera One, 405 nm-es képalkotás, plazma (fejlesztés alatt), felépítés, források.
+- [Phanera (English)](https://phanera.org/en/): Home page: Phanera One, 405 nm imaging, plasma (in development), engineering, sources.
+- [Gyakori kérdések](https://phanera.org/gyik/): Kérdések és válaszok a Phaneráról és a technológiáról.
+- [FAQ](https://phanera.org/en/faq/): Questions and answers about Phanera and the technology.
+
+## Optional
+
+- [Full text for LLMs](https://phanera.org/llms-full.txt): All FAQ answers in Hungarian and English, key facts and sources.
