@@ -128,7 +128,7 @@ html.nav-hidden .nav { opacity: 0; transform: translateY(-100%); pointer-events:
 .lang button {
   font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .04em;
   color: inherit; background: none; border: 0; cursor: pointer;
-  padding: 6px 7px; opacity: .42; transition: opacity .3s;
+  padding: 6px 7px; opacity: .62; transition: opacity .3s;
 }
 .lang button:hover { opacity: .8; }
 .lang button[aria-pressed="true"] { opacity: 1; }
@@ -223,9 +223,9 @@ html.nav-hidden .nav { opacity: 0; transform: translateY(-100%); pointer-events:
 @keyframes riseIn { from { transform: translateY(112%); filter: blur(6px); } }
 
 /* ------------------------------------------------------------- hero */
-.copy--hero { bottom: 12vh; text-align: center; display: grid; justify-items: center; gap: 14px; }
+.copy--hero { bottom: var(--hero-b, 12vh); text-align: center; display: grid; justify-items: center; gap: 14px; }
 .display--hero { font-size: min(var(--fs-display), 7.3vw); text-wrap: balance; }   /* reflow: a hosszabb cím asztalon is egy sorban maradjon (8.6vw → 7.3vw) */
-.copy--hero2 { bottom: 12vh; text-align: center; display: grid; justify-items: center; gap: 12px; }
+.copy--hero2 { bottom: var(--hero-b, 12vh); text-align: center; display: grid; justify-items: center; gap: 12px; }
 .greek {
   font-family: var(--serif); font-style: italic; font-weight: 300;
   font-size: calc(var(--fs-headline) * .82); line-height: 1; letter-spacing: -.02em;
@@ -337,7 +337,7 @@ html.nav-hidden .nav { opacity: 0; transform: translateY(-100%); pointer-events:
     --fs-caption: 13px;
     --gutter: 22px;
   }
-  .copy--hero, .copy--hero2 { bottom: 9vh; }
+  .copy--hero, .copy--hero2 { --hero-b: 9vh; }
   .display--hero { font-size: clamp(46px, 13.6vw, 72px); line-height: .94; }
   .copy--top { top: calc(var(--nav-h) + 5vh); max-width: none; gap: 14px; }
   .copy--side { top: calc(var(--nav-h) + 5vh); left: var(--gutter); width: auto; gap: 14px; }
@@ -642,7 +642,11 @@ html.hero-intro:not(.hero-go) .scene--hero .intro-rise .w { animation-play-state
 .seq-canvas { transition: opacity .6s var(--ease); }
 .stage.seq-off .seq-canvas { opacity: 0; }
 html:not(.rm):not(.nojs) .scene--hero .stage.seq-off .copy--hero,
-html:not(.rm):not(.nojs) .scene--hero .stage.seq-off .copy--hero2 { bottom: auto; top: 50%; transform: translateY(-50%); }
+html:not(.rm):not(.nojs) .scene--hero .stage.seq-off .copy--hero2 { transform: translateY(calc(var(--hero-b, 12vh) + 50% - 50vh)); }
+@supports (height: 100svh) {
+  html:not(.rm):not(.nojs) .scene--hero .stage.seq-off .copy--hero,
+  html:not(.rm):not(.nojs) .scene--hero .stage.seq-off .copy--hero2 { transform: translateY(calc(var(--hero-b, 12vh) + 50% - 50svh)); }
+}
 .scene--hero .stage.seq-off .scrim-bottom::before { display: none; }
 .scene--treat .body { max-width: 21em; }
 html.rm .stage.seq-off .seq-canvas, html.nojs .stage.seq-off .seq-canvas { display: none; }
@@ -786,6 +790,7 @@ html.lite .develop__ink {
   aspect-ratio: 1080 / 1620; height: calc(100% - var(--nav-h)); width: auto; background: #000;
 }
 .charge__video { display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+html.nojs .charge__video { background: #000 url("/img/toltes_poster.webp") center / cover no-repeat; }
 .copy--charge { top: 50%; transform: translateY(-50%); right: auto; width: min(520px, 38vw); display: grid; gap: 22px; }
 .copy--charge .headline { font-size: calc(var(--fs-headline) * .8); }
 .copy--charge .body { max-width: 22em; }
@@ -979,7 +984,7 @@ html.nojs .why-dots--g1, html.nojs .why-dots--g2, html.nojs .why-dots--g3 { opac
 .foot__link { color: var(--ink); text-underline-offset: 2px; text-decoration-color: rgba(0,0,0,.25); }
 .lang a {
   font-size: 12px; font-weight: 600; letter-spacing: .04em; color: inherit; text-decoration: none;
-  padding: 6px 7px; opacity: .42; transition: opacity .3s;
+  padding: 6px 7px; opacity: .62; transition: opacity .3s;
 }
 .lang a:hover { opacity: .8; }
 .lang a[aria-current="page"] { opacity: 1; }

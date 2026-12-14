@@ -356,7 +356,10 @@
   function initVideos() {
     var vids = Array.prototype.slice.call(document.querySelectorAll('video[data-lazy]'));
     if (!vids.length) return;
+    // a poszter is csak a nézet közelében töltődik (data-poster), hogy ne versenyezzen a nyitó képernyő letöltéseivel
+    function poster(v) { if (v.dataset.poster && !v.getAttribute('poster')) v.setAttribute('poster', v.dataset.poster); }
     function load(v) {
+      poster(v);
       if (v.dataset.loaded) return;
       v.dataset.loaded = '1';
       if (!v._in) v.autoplay = false;    // előtöltés a nézeten kívül: még ne induljon el (látható állapotban a play() indítja)
@@ -364,7 +367,7 @@
       v.load();
     }
     function play(v) { try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
-    if (RM) { vids.forEach(function (v) { v.removeAttribute('autoplay'); v.removeAttribute('loop'); }); return; }
+    if (RM) { vids.forEach(function (v) { poster(v); v.removeAttribute('autoplay'); v.removeAttribute('loop'); }); return; }
     if (!('IntersectionObserver' in window)) { vids.forEach(load); return; }
     var near = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { load(e.target._v); near.unobserve(e.target); } });
