@@ -195,7 +195,7 @@ URL: https://phanera.org/gyik/#kapcsolat
 - 21 CFR 801.415.: https://www.law.cornell.edu/cfr/text/21/801.415
 - TDK CeraPlas F datasheet.: https://www.tdk-electronics.tdk.com/inf/130/Cold_Plasma/B54320N5100A010.pdf
 - WO2025030124A1: Non-thermal plasma medical systems.: https://patents.google.com/patent/WO2025030124A1/en
-- Parker O-Ring Handbook (ORD 5700): elastomer ozone resistance.: https://mfc.arizona.edu/sites/default/files/2022-02/parker_o-ring_handbook.pdf
+- Parker O-Ring Handbook (ORD 5700): elastomer ozone resistance.: https://nfc.arizona.edu/sites/default/files/2022-02/parker_o-ring_handbook.pdf
 - TI SNOA961A: Inductive Touch System Design Guide for HMI Button Applications.: https://www.ti.com/lit/an/snoa961a/snoa961a.pdf
 - Zhang Y. et al. (2020), Diabetes Care 43(5):964–974: global burden of diabetes-related lower-extremity complications (GBD 2016); 18.6 million people with a diabetic foot ulcer.: https://doi.org/10.2337/dc19-1614
 - Armstrong D. G. et al. (2020), J Foot Ankle Res 13:16: pooled five-year mortality: diabetic foot ulcer 30.5%, all cancers 31.0%.: https://doi.org/10.1186/s13047-020-00383-2
